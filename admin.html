@@ -278,7 +278,17 @@
 
     <div class="bg-white rounded shadow-sm border border-gray-100 p-4 mb-6">
       <h2 class="text-sm font-bold mb-2">입고 · 출고 · 수량 조정</h2>
-      <input type="search" id="stockSearch" placeholder="부품 검색 (예: BES876 tank)" class="w-full border border-gray-200 rounded px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-ink">
+      <div class="flex gap-2">
+        <input type="search" id="stockSearch" placeholder="부품 검색 또는 바코드 스캔" autocomplete="off" class="flex-1 min-w-0 border border-gray-200 rounded px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-ink">
+        <button type="button" id="stockScanBtn" class="text-sm border border-ink/30 rounded px-3 py-2 whitespace-nowrap">카메라 스캔</button>
+      </div>
+      <div id="stockCameraBox" class="hidden mt-2 max-w-sm">
+        <div id="stockCameraView"></div>
+        <p class="text-xs text-gray-500 mt-1">네모 칸에 <b>부품 번호(SP…) 아래의 바코드</b>를 맞춰 주세요.</p>
+        <button type="button" id="stockCameraCloseBtn" class="text-sm text-gray-500 py-2">카메라 닫기</button>
+      </div>
+      <p id="stockBarcodeMessage" class="text-xs mt-2 hidden"></p>
+      <button type="button" id="stockBarcodeUndoBtn" class="hidden text-xs text-ink underline mt-1"></button>
       <div id="stockSearchResults" class="max-h-60 overflow-auto"></div>
       <form id="stockForm" class="hidden mt-3">
         <p id="stockSelected" class="text-sm font-semibold mb-2"></p>
@@ -291,6 +301,7 @@
           <input type="number" id="stockQty" min="0" step="1" required placeholder="수량" class="w-24 border border-gray-200 rounded px-3 py-2 text-sm">
           <input type="text" id="stockReason" maxlength="100" placeholder="사유 (선택)" class="flex-1 min-w-[10rem] border border-gray-200 rounded px-3 py-2 text-sm">
           <button type="submit" id="stockSubmitBtn" class="text-sm bg-ink text-white font-semibold rounded px-4 py-2 disabled:opacity-40">저장</button>
+          <button type="button" id="stockCancelBtn" class="text-sm text-gray-500 px-2 py-2">취소</button>
         </div>
       </form>
       <p id="stockMessage" class="text-xs mt-2 hidden"></p>
@@ -448,6 +459,7 @@
       document.querySelectorAll('.viewTab').forEach(t => t.classList.remove('active'));
       tab.classList.add('active');
       if (tab.dataset.view !== 'settle') document.getElementById('cameraCloseBtn').click();
+      if (tab.dataset.view !== 'stock') document.getElementById('stockCameraCloseBtn').click();
       document.querySelectorAll('.viewTab').forEach(t => {
         document.getElementById(`${t.dataset.view}View`).classList.toggle('hidden', t !== tab);
       });

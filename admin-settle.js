@@ -3,7 +3,7 @@ import { db } from "./firebase-config.js";
 import { escapeHtml } from "./utils.js";
 import { searchParts, getPart } from "./admin-parts.js";
 import { isTracked, stockQty } from "./admin-stock.js";
-import { startBarcodes, stopBarcodes, resolveBarcode, linkBarcode, unlinkBarcode, startCamera, stopCamera } from "./admin-barcode.js";
+import { startBarcodes, stopBarcodes, barcodeInput } from "./admin-barcode.js";
 import { chargePrice, withVat, settlementTotals, stockUsage, stockDiff, monthSummary } from "./erp-calc.js";
 import { $, won, today, showMessage, errorText, moveStock, downloadCsvFile } from "./erp-common.js";
 import { collection, query, orderBy, onSnapshot, doc, updateDoc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -20,8 +20,6 @@ let editingId = null;
 let repairId = '';
 let partnerPaid = false;
 let unsubscribes = [];
-let newBarcode = '';    // 부품과 연결을 기다리는 바코드
-let linkedBarcode = ''; // 방금 인식한 연결 바코드 (해제 버튼용)
 
 const form = () => $('settleForm');
 const amount = (v) => Math.max(0, Math.round(Number(v)) || 0);
@@ -75,78 +73,20 @@ function addItem(n) {
   showMessage('settleMessage', p.r == null ? `${p.s}: 소비자가가 없어 청구 단가를 직접 입력해 주세요.` : '');
 }
 
-// ── 바코드 ──
-function barcodeMessage(text, button = '', isError = false) {
-  showMessage('barcodeMessage', text, isError);
-  $('barcodeUndoBtn').textContent = button;
-  $('barcodeUndoBtn').classList.toggle('hidden', !button);
-}
-
-function clearBarcode() {
-  newBarcode = '';
-  linkedBarcode = '';
-  barcodeMessage('');
-}
-
-// 같은 부품을 다시 찍으면 수량이 늘어남
-function handleBarcode(code) {
-  if (!code) return;
-  clearBarcode();
-  $('settlePartSearch').value = '';
-  renderPartSearch();
-  if (/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(code)) return barcodeMessage('한글이 섞였습니다. 키보드를 영문으로 바꾸고 다시 찍어 주세요.', '', true);
-  const { part, linked } = resolveBarcode(code);
-  if (!part) {
-    newBarcode = code;
-    return barcodeMessage(`처음 보는 바코드(${code})입니다. 위 칸에서 부품을 검색해 선택하면 연결됩니다.`, '연결 안 함');
-  }
-  addItem(part.n);
-  linkedBarcode = linked ? code : '';
-  const qty = items.find((c) => c.n === part.n).qty;
-  barcodeMessage(`${part.s} 추가했습니다. (수량 ${qty}, 읽은 번호 ${code})`, linked ? '잘못 연결됨: 해제' : '');
-}
-
-// 검색 결과에서 고른 부품. 연결을 기다리는 바코드가 있으면 함께 저장
-async function pickPart(n) {
-  const code = newBarcode;
-  clearBarcode();
-  addItem(n);
-  if (!code) return;
-  try {
-    await linkBarcode(code, n);
-    barcodeMessage(`바코드(${code})를 ${getPart(n).s} 부품에 연결했습니다.`);
-  } catch (err) {
-    console.error(err);
-    barcodeMessage('바코드 연결 저장 실패: ' + errorText(err), '', true);
-  }
-}
-
-async function undoBarcode() {
-  const code = linkedBarcode;
-  clearBarcode();
-  if (!code) return;
-  try {
-    await unlinkBarcode(code);
-    barcodeMessage('연결을 해제했습니다. 잘못 들어간 부품은 [빼기]를 누르고 다시 찍어 주세요.');
-  } catch (err) {
-    console.error(err);
-    barcodeMessage('해제 실패: ' + errorText(err), '', true);
-  }
-}
-
-async function scan() {
-  clearBarcode();
-  try {
-    await startCamera('cameraBox', 'cameraView', handleBarcode);
-  } catch (err) {
-    console.error(err);
-    barcodeMessage('카메라를 켤 수 없습니다. 브라우저의 카메라 권한을 확인해 주세요.', '', true);
-  }
-}
+// 바코드: 같은 부품을 다시 찍으면 수량이 늘어남
+const barcode = barcodeInput(
+  { search: 'settlePartSearch', scan: 'barcodeScanBtn', close: 'cameraCloseBtn', box: 'cameraBox', view: 'cameraView', message: 'barcodeMessage', undo: 'barcodeUndoBtn' },
+  {
+    onCode: () => renderPartSearch(),
+    addPart(part) {
+      addItem(part.n);
+      return { text: `${part.s} 추가했습니다. 수량 ${items.find((c) => c.n === part.n).qty}`, added: true };
+    },
+  },
+);
 
 function resetForm() {
-  clearBarcode();
-  stopCamera('cameraBox');
+  barcode.reset();
   editingId = null;
   repairId = '';
   partnerPaid = false;
@@ -350,18 +290,9 @@ export function setRepairs(list) {
 
 $('settleRepair').addEventListener('change', (e) => fillFromRepair(e.target.value));
 $('settlePartSearch').addEventListener('input', renderPartSearch);
-// 바코드 스캐너는 글자를 입력한 뒤 Enter를 보냄
-$('settlePartSearch').addEventListener('keydown', (e) => {
-  if (e.key !== 'Enter') return;
-  e.preventDefault();
-  if (!e.isComposing) handleBarcode(e.target.value.trim());
-});
-$('barcodeScanBtn').addEventListener('click', scan);
-$('cameraCloseBtn').addEventListener('click', () => stopCamera('cameraBox'));
-$('barcodeUndoBtn').addEventListener('click', undoBarcode);
 $('settlePartResults').addEventListener('click', (e) => {
   const btn = e.target.closest('button');
-  if (btn) pickPart(btn.dataset.n);
+  if (btn) barcode.pick(btn.dataset.n);
 });
 $('settleItems').addEventListener('input', (e) => {
   if (!e.target.matches('.itemInput')) return;

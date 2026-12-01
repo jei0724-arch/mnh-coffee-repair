@@ -3,6 +3,7 @@
 import { db } from "./firebase-config.js";
 import { escapeHtml } from "./utils.js";
 import { searchParts, getPart, addToCart } from "./admin-parts.js";
+import { startBarcodes, barcodeInput } from "./admin-barcode.js";
 import { $, showMessage, errorText, moveStock } from "./erp-common.js";
 import { collection, query, orderBy, limit, onSnapshot, doc, setDoc, deleteDoc, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -10,6 +11,7 @@ let stock = new Map(); // 품번 → { n, s, d, qty, min }
 let moves = [];
 let selected = null;   // 입출고할 부품
 let unsubscribes = [];
+let scanned = false;   // 바코드로 쌓는 중 (저장 전에 다른 부품으로 바뀌지 않게)
 
 export const isTracked = (n) => stock.has(n);
 export const stockQty = (n) => stock.get(n)?.qty ?? null;
@@ -21,17 +23,46 @@ function renderSearch() {
   $('stockSearchResults').innerHTML = found.map((p) => `<button type="button" data-n="${escapeHtml(p.n)}" class="block w-full text-left text-xs px-3 py-2 hover:bg-ivory border-b border-gray-100"><b>${escapeHtml(p.s)}</b> ${escapeHtml(p.d)}</button>`).join('');
 }
 
-function select(n) {
+function select(n, focus = true) {
   const item = stock.get(n) || getPart(n);
   if (!item) return;
   selected = { n, s: item.s, d: item.d };
+  scanned = false;
   $('stockSelected').textContent = `${item.s} · ${item.d} (현재 ${stockQty(n) ?? 0}개)`;
   $('stockForm').classList.remove('hidden');
   $('stockSearch').value = '';
   renderSearch();
   showMessage('stockMessage', '');
-  $('stockQty').focus();
+  // 스캐너로 찍는 중에는 검색칸에 남아 있어야 다음 바코드를 받음
+  if (focus) $('stockQty').focus();
 }
+
+function closeForm() {
+  selected = null;
+  scanned = false;
+  $('stockQty').value = '';
+  $('stockReason').value = '';
+  $('stockForm').classList.add('hidden');
+}
+
+// 바코드: 처음 찍으면 수량 1, 같은 부품을 다시 찍으면 1씩 늘어남. [저장]을 눌러야 반영
+const barcode = barcodeInput(
+  { search: 'stockSearch', scan: 'stockScanBtn', close: 'stockCameraCloseBtn', box: 'stockCameraBox', view: 'stockCameraView', message: 'stockBarcodeMessage', undo: 'stockBarcodeUndoBtn' },
+  {
+    onCode: () => renderSearch(),
+    addPart(part) {
+      const same = selected?.n === part.n;
+      if (selected && !same && scanned) {
+        return { text: `${selected.s} 수량을 먼저 [저장]하거나 [취소]해 주세요.`, isError: true, added: false };
+      }
+      const qty = same ? (Number($('stockQty').value) || 0) + 1 : 1;
+      if (!same) select(part.n, false);
+      scanned = true;
+      $('stockQty').value = qty;
+      return { text: `${part.s} 수량 ${qty}`, added: true };
+    },
+  },
+);
 
 async function submitMove(e) {
   e.preventDefault();
@@ -54,10 +85,10 @@ async function submitMove(e) {
       moveStock(tx, { ...selected, delta }, type, reason);
     });
     showMessage('stockMessage', `${selected.s} ${type} 처리했습니다.`);
-    $('stockQty').value = '';
-    $('stockReason').value = '';
-    $('stockForm').classList.add('hidden');
-    selected = null;
+    closeForm();
+    barcode.reset();
+    // PC에서는 바로 다음 바코드를 찍을 수 있게 함
+    if (matchMedia('(pointer: fine)').matches) $('stockSearch').focus();
   } catch (err) {
     console.error(err);
     showMessage('stockMessage', '저장 실패: ' + errorText(err), true);
@@ -98,9 +129,10 @@ function renderMoves() {
 $('stockSearch').addEventListener('input', renderSearch);
 $('stockSearchResults').addEventListener('click', (e) => {
   const btn = e.target.closest('button');
-  if (btn) select(btn.dataset.n);
+  if (btn) barcode.pick(btn.dataset.n);
 });
 $('stockForm').addEventListener('submit', submitMove);
+$('stockCancelBtn').addEventListener('click', () => { closeForm(); barcode.reset(); });
 $('stockFilter').addEventListener('input', renderStock);
 $('stockLowOnly').addEventListener('change', renderStock);
 $('stockRows').addEventListener('click', async (e) => {
@@ -128,6 +160,7 @@ $('stockRows').addEventListener('change', async (e) => {
 
 export function startStock() {
   if (unsubscribes.length) return;
+  startBarcodes();
   const onError = (err) => {
     console.error(err);
     $('stockSummary').textContent = '재고를 불러올 수 없습니다. ' + errorText(err);
@@ -149,8 +182,8 @@ export function stopStock() {
   unsubscribes = [];
   stock = new Map();
   moves = [];
-  selected = null;
-  $('stockForm').classList.add('hidden');
+  closeForm();
+  barcode.reset();
   renderStock();
   renderMoves();
 }
