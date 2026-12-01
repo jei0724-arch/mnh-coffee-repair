@@ -127,6 +127,42 @@
   </div>
 </section>
 
+<!-- 신뢰 숫자 -->
+<template data-draft="신뢰 숫자: 값 확인 후 공개">
+<section class="bg-ink text-white">
+  <div class="max-w-6xl mx-auto px-6 py-14">
+    <h2 class="text-2xl md:text-3xl mb-8">믿고 맡기실 수 있도록</h2>
+    <div class="grid md:grid-cols-3 gap-8">
+      <div class="border-t-2 border-copper pt-4">
+        <p class="text-sm text-white/60">누적 수리 건수</p>
+        <p class="text-3xl font-extrabold mt-2"><mark class="todo">[확인 필요]</mark>건</p>
+        <p class="text-xs text-white/60 mt-2">기준 시점 <mark class="todo">[확인 필요]</mark></p>
+      </div>
+      <div class="border-t-2 border-copper pt-4">
+        <p class="text-sm text-white/60">수리 후 보증 기간</p>
+        <p class="text-3xl font-extrabold mt-2"><mark class="todo">[확인 필요]</mark>개월</p>
+        <p class="text-xs text-white/60 mt-2">보증 범위와 제외 항목 <mark class="todo">[확인 필요]</mark></p>
+      </div>
+      <div class="border-t-2 border-copper pt-4">
+        <p class="text-sm text-white/60">해외 정품 부품 조달</p>
+        <p class="text-3xl font-extrabold mt-2">5개국</p>
+        <p class="text-xs text-white/60 mt-2">호주 · 이탈리아 · 독일 · 스위스 · 미국 <mark class="todo">[확인 필요]</mark></p>
+      </div>
+    </div>
+  </div>
+</section>
+</template>
+
+<!-- 취급 브랜드 -->
+<section class="max-w-6xl mx-auto px-6 py-14">
+  <p class="eyebrow mb-2">BRANDS</p>
+  <h2 class="text-2xl md:text-3xl mb-6">취급 브랜드</h2>
+  <dl class="border-y border-ink/20 divide-y divide-gray-200">
+    <div class="py-5 md:flex md:items-center md:gap-8"><dt class="text-sm text-gray-500 md:w-28 mb-2 md:mb-0">가정용</dt><dd><ul class="flex flex-wrap gap-x-6 gap-y-2 text-lg md:text-xl font-semibold"><li>Breville</li><li>Baratza</li><li>Jura</li></ul></dd></div>
+    <div class="py-5 md:flex md:items-center md:gap-8"><dt class="text-sm text-gray-500 md:w-28 mb-2 md:mb-0">카페 상업용</dt><dd><ul class="flex flex-wrap gap-x-6 gap-y-2 text-lg md:text-xl font-semibold"><li>La Marzocco</li><li>La Cimbali</li><li>Rancilio</li><li>Mahlkönig</li></ul></dd></div>
+  </dl>
+</section>
+
 <!-- 진행 절차 -->
 <section class="bg-white border-y border-gray-200">
   <div class="max-w-6xl mx-auto px-6 py-16">
@@ -134,10 +170,51 @@
     <h2 class="text-3xl font-black mb-10">수리 진행 절차</h2>
     <ol class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 text-sm">
       <li class="border-t-2 border-ink pt-4"><span class="font-semibold">01</span><h3 class="font-bold text-base my-2">접수</h3><p class="text-gray-500">증상과 사진을 온라인으로 남겨 주세요.</p></li>
-      <li class="border-t-2 border-ink pt-4"><span class="font-semibold">02</span><h3 class="font-bold text-base my-2">연락·예약</h3><p class="text-gray-500">확인 후 1영업일 이내 연락드립니다. 평택은 방문 진단, 그 외 지역은 택배 입고입니다.</p></li>
+      <li class="border-t-2 border-ink pt-4"><span class="font-semibold">02</span><h3 class="font-bold text-base my-2">연락·예약</h3><p class="text-gray-500">확인 후 1영업일 이내 연락드립니다. 서울 남부·경기 남부는 내방 접수 및 당일 수리, 그 외 지역은 택배 입고가 가능합니다.</p></li>
       <li class="border-t-2 border-ink pt-4"><span class="font-semibold">03</span><h3 class="font-bold text-base my-2">진단·수리</h3><p class="text-gray-500">원인을 점검하고 수리합니다.</p></li>
       <li class="border-t-2 border-ink pt-4"><span class="font-semibold">04</span><h3 class="font-bold text-base my-2">결과 확인</h3><p class="text-gray-500">수리 전후 사진과 작업 내역을 남겨 드립니다.</p></li>
     </ol>
+  </div>
+</section>
+
+<!-- 비용 안내 -->
+<template data-draft="비용 안내: 값 확인 후 공개">
+<section class="max-w-3xl mx-auto px-6 pt-20">
+  <p class="eyebrow mb-2">PRICE</p>
+  <h2 class="text-2xl md:text-3xl mb-3">비용 안내</h2>
+  <p class="font-semibold mb-6">점검 후 견적을 먼저 알려 드리고, 확인하신 뒤에 수리를 진행합니다.</p>
+  <div class="bg-white border border-ink/10 rounded overflow-hidden">
+    <table class="w-full text-sm">
+      <thead class="bg-ink text-white"><tr><th scope="col" class="text-left px-4 py-3">항목</th><th scope="col" class="text-right px-4 py-3">가격 범위</th></tr></thead>
+      <tbody class="divide-y divide-gray-200">
+          <tr><th scope="row" class="text-left font-semibold px-4 py-4">점검비<span class="block text-xs text-gray-500 font-normal mt-1">수리 진행 시 차감 여부 <mark class="todo">[확인 필요]</mark></span></th><td class="text-right px-4 py-4 whitespace-nowrap"><mark class="todo">[확인 필요]</mark></td></tr>
+          <tr><th scope="row" class="text-left font-semibold px-4 py-4">가스켓 교체<span class="block text-xs text-gray-500 font-normal mt-1">그룹헤드 누수</span></th><td class="text-right px-4 py-4 whitespace-nowrap"><mark class="todo">[확인 필요]</mark></td></tr>
+          <tr><th scope="row" class="text-left font-semibold px-4 py-4">펌프 교체<span class="block text-xs text-gray-500 font-normal mt-1">압력 저하, 소음</span></th><td class="text-right px-4 py-4 whitespace-nowrap"><mark class="todo">[확인 필요]</mark></td></tr>
+          <tr><th scope="row" class="text-left font-semibold px-4 py-4">그라인더 수리<span class="block text-xs text-gray-500 font-normal mt-1">분쇄 불량, 소음</span></th><td class="text-right px-4 py-4 whitespace-nowrap"><mark class="todo">[확인 필요]</mark></td></tr>
+          <tr><th scope="row" class="text-left font-semibold px-4 py-4">누수 수리<span class="block text-xs text-gray-500 font-normal mt-1">배관, 밸브</span></th><td class="text-right px-4 py-4 whitespace-nowrap"><mark class="todo">[확인 필요]</mark></td></tr>
+          <tr><th scope="row" class="text-left font-semibold px-4 py-4">분해 세척 · 스케일 제거<span class="block text-xs text-gray-500 font-normal mt-1">추출 불량 예방</span></th><td class="text-right px-4 py-4 whitespace-nowrap"><mark class="todo">[확인 필요]</mark></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="text-xs text-gray-500 mt-3">모델과 부품에 따라 금액이 달라질 수 있습니다. 부가세와 택배비 포함 여부 <mark class="todo">[확인 필요]</mark></p>
+</section>
+</template>
+
+<!-- 서비스 지역 -->
+<section class="max-w-3xl mx-auto px-6 pt-20">
+  <p class="eyebrow mb-2">SERVICE AREA</p>
+  <h2 class="text-2xl md:text-3xl mb-6">접수 안내</h2>
+  <div class="bg-ink text-white rounded p-6 mb-3">
+    <span class="text-copper text-xs">서울 남부 · 경기 남부</span>
+    <p class="text-xl font-extrabold mt-1 mb-4">내방 접수 및 당일 수리</p>
+    <ul class="grid grid-cols-5 gap-2 text-center text-sm">
+      <li class="border border-white/20 rounded py-2">평택</li><li class="border border-white/20 rounded py-2">수원</li><li class="border border-white/20 rounded py-2">동탄</li><li class="border border-white/20 rounded py-2">오산</li><li class="border border-white/20 rounded py-2">용인</li><li class="border border-white/20 rounded py-2">분당</li><li class="border border-white/20 rounded py-2">성남</li><li class="border border-white/20 rounded py-2">강남</li><li class="border border-white/20 rounded py-2">서초</li><li class="border border-white/20 rounded py-2">안양</li>
+    </ul>
+    <p class="text-xs text-white/60 mt-4">평택 본점: 경기도 평택시 진위면 가곡4길 9-99 1층 101호 (예약 후 방문)</p>
+  </div>
+  <div class="bg-white border border-ink/10 rounded p-6">
+    <span class="text-gray-500 text-xs">그 외 지역</span>
+    <p class="text-xl font-extrabold mt-1">택배 입고 가능</p>
   </div>
 </section>
 
@@ -147,19 +224,19 @@
   <div class="space-y-3" id="faqList">
     <details class="bg-white rounded border border-gray-100 p-5">
       <summary class="font-semibold cursor-pointer">커피 머신에서 소음이 나고 압력이 약해요. 원인이 뭔가요?</summary>
-      <p class="text-sm text-gray-500 mt-3 leading-relaxed">보일러 펌프의 진동 흡수 패드가 노후되었거나 내부에 스케일(물때)이 쌓여 압력이 저하되는 경우가 많습니다. 방문 진단 후 펌프 점검 및 스케일 제거로 대부분 해결됩니다.</p>
+      <p class="text-sm text-gray-500 mt-3 leading-relaxed">보일러 펌프의 진동 흡수 패드가 노후되었거나 내부에 스케일(물때)이 쌓여 압력이 저하되는 경우가 많습니다. 점검 후 펌프 점검 및 스케일 제거로 대부분 해결됩니다.</p>
     </details>
     <details class="bg-white rounded border border-gray-100 p-5">
       <summary class="font-semibold cursor-pointer">수리 접수부터 완료까지 얼마나 걸리나요?</summary>
-      <p class="text-sm text-gray-500 mt-3 leading-relaxed">증상에 따라 다르지만, 보통 방문 진단 1일, 수리 1일 정도 소요됩니다. 부품 수급이 필요한 경우 별도로 안내드립니다.</p>
+      <p class="text-sm text-gray-500 mt-3 leading-relaxed">서울 남부와 경기 남부 내방 접수는 당일 수리가 가능합니다. 택배 입고는 일정을 따로 안내드리며, 부품 수급이 필요한 경우에도 별도로 안내드립니다.</p>
     </details>
     <details class="bg-white rounded border border-gray-100 p-5">
       <summary class="font-semibold cursor-pointer">가정용 전자동 머신도 수리가 가능한가요?</summary>
       <p class="text-sm text-gray-500 mt-3 leading-relaxed">네, 가정용 전자동 머신부터 카페에서 사용하는 상업용 그룹헤드 머신, 캡슐 커피머신까지 폭넓게 수리하고 있습니다.</p>
     </details>
     <details class="bg-white rounded border border-gray-100 p-5">
-      <summary class="font-semibold cursor-pointer">방문 수리도 가능한가요?</summary>
-      <p class="text-sm text-gray-500 mt-3 leading-relaxed">경기 평택 지역은 예약 후 방문 진단이 가능합니다. 그 외 지역은 택배 입고 수리로 진행됩니다. 자세한 내용은 문의하기 페이지를 이용해 주세요.</p>
+      <summary class="font-semibold cursor-pointer">어떻게 맡기면 되나요?</summary>
+      <p class="text-sm text-gray-500 mt-3 leading-relaxed">평택, 수원, 동탄, 오산, 용인, 분당, 성남, 강남, 서초, 안양 등 서울 남부와 경기 남부는 내방 접수 및 당일 수리가 가능합니다. 그 외 지역은 택배 입고가 가능합니다. 자세한 내용은 문의하기 페이지를 이용해 주세요.</p>
     </details>
     <details class="bg-white rounded border border-gray-100 p-5">
       <summary class="font-semibold cursor-pointer">브레빌(Breville) 커피 머신도 수리하나요?</summary>
@@ -177,10 +254,9 @@
   </div>
 </section>
 
-<footer class="text-center text-xs text-gray-400 pt-8 pb-28 md:pb-10">
-  © 2026 M&H Coffee Repair. All rights reserved. ·
-  <a href="https://blog.naver.com/mnh2311" target="_blank" rel="noopener" class="hover:text-gray-500">블로그</a> ·
-  <a href="admin.html" class="hover:text-gray-500">관리자</a>
+<footer class="text-center text-xs text-gray-500 px-6 pt-8 pb-28 md:pb-10 space-y-2">
+  <p>상호 엠엔에이치(M&amp;H) · 대표전화 <a href="tel:010-9996-6388" class="underline">010-9996-6388</a></p>
+  <p>© 2026 M&amp;H Coffee Repair. All rights reserved. · <a href="https://blog.naver.com/mnh2311" target="_blank" rel="noopener" class="underline">블로그</a></p>
 </footer>
 
 <script type="module">
@@ -225,7 +301,7 @@
       "name": "커피 머신에서 소음이 나고 압력이 약해요. 원인이 뭔가요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "보일러 펌프의 진동 흡수 패드가 노후되었거나 내부에 스케일(물때)이 쌓여 압력이 저하되는 경우가 많습니다. 방문 진단 후 펌프 점검 및 스케일 제거로 대부분 해결됩니다."
+        "text": "보일러 펌프의 진동 흡수 패드가 노후되었거나 내부에 스케일(물때)이 쌓여 압력이 저하되는 경우가 많습니다. 점검 후 펌프 점검 및 스케일 제거로 대부분 해결됩니다."
       }
     },
     {
@@ -233,7 +309,7 @@
       "name": "수리 접수부터 완료까지 얼마나 걸리나요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "증상에 따라 다르지만, 보통 방문 진단 1일, 수리 1일 정도 소요됩니다. 부품 수급이 필요한 경우 별도로 안내드립니다."
+        "text": "서울 남부와 경기 남부 내방 접수는 당일 수리가 가능합니다. 택배 입고는 일정을 따로 안내드리며, 부품 수급이 필요한 경우에도 별도로 안내드립니다."
       }
     },
     {
@@ -246,10 +322,10 @@
     },
     {
       "@type": "Question",
-      "name": "방문 수리도 가능한가요?",
+      "name": "어떻게 맡기면 되나요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "경기 평택 지역은 예약 후 방문 진단이 가능합니다. 그 외 지역은 택배 입고 수리로 진행됩니다."
+        "text": "평택, 수원, 동탄, 오산, 용인, 분당, 성남, 강남, 서초, 안양 등 서울 남부와 경기 남부는 내방 접수 및 당일 수리가 가능합니다. 그 외 지역은 택배 입고가 가능합니다."
       }
     },
     {

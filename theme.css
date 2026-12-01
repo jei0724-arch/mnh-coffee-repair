@@ -42,3 +42,6 @@ select option { background: var(--color-white); color: var(--color-black); }
 body a.fixed[aria-label="카카오톡 채널 상담하기"] { right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); padding: 8px 12px 8px 10px; gap: 5px; }
 body a.fixed[aria-label="카카오톡 채널 상담하기"] svg { width: 18px; height: 18px; }
 body a.fixed[aria-label="카카오톡 채널 상담하기"] span { font-size: 12px; }
+
+/* 게시 전에 채워야 하는 곳 */
+.todo { background: transparent; color: inherit; border: 1px dashed var(--color-copper); border-radius: 4px; padding: 0 4px; font-size: 0.75rem; font-weight: 600; white-space: nowrap; vertical-align: middle; }
