@@ -75,6 +75,14 @@ export function stableReader(times = 3) {
   };
 }
 
+// 라벨에 부품 번호와 상품 바코드가 함께 있으므로, 목록에 있는 번호를 먼저 인정한다.
+// 모르는 번호는 한참(unknownTimes번) 읽혀도 아는 번호가 안 나올 때만 인정
+export function barcodeAcceptor(isKnown, knownTimes = 3, unknownTimes = 20) {
+  const known = stableReader(knownTimes);
+  const unknown = stableReader(unknownTimes);
+  return (text) => isKnown(text) ? known(text) : unknown(text);
+}
+
 export function toCsv(rows) {
   // = + - @ 로 시작하는 글자는 엑셀이 수식으로 실행하므로 앞에 ' 를 붙임 (숫자는 그대로)
   const cell = (v) => {

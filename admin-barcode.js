@@ -2,7 +2,7 @@
 // 품번·SKU가 아닌 바코드는 한 번 연결해 두면 다음부터 바로 인식한다 (parts/barcodes 문서, 관리자만)
 import { db } from "./firebase-config.js";
 import { findByCode, getPart } from "./admin-parts.js";
-import { stableReader } from "./erp-calc.js";
+import { barcodeAcceptor } from "./erp-calc.js";
 import { doc, onSnapshot, setDoc, deleteField } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const LIBRARY = 'https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js';
@@ -73,7 +73,7 @@ export async function startCamera(boxId, viewId, onCode) {
     });
     scanner = current;
     let done = false;
-    const isStable = stableReader(3);
+    const accept = barcodeAcceptor((text) => !!resolveBarcode(text).part);
     await current.start(
       { facingMode: 'environment' },
       {
@@ -83,7 +83,7 @@ export async function startCamera(boxId, viewId, onCode) {
         videoConstraints: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } },
       },
       async (text) => {
-        if (done || !isStable(text.trim())) return;
+        if (done || !accept(text.trim())) return;
         done = true;
         await stopCamera(boxId);
         onCode(text.trim());
