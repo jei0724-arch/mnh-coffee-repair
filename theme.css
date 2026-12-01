@@ -16,3 +16,11 @@ body a.rounded-full:not(.fixed), body button.rounded-full { border-radius: 3px; 
 .btn-copper:hover { background: #c6a26a; }
 .eyebrow { font-family: "Cormorant Garamond", "Pretendard Variable", serif; color: #96743f; font-size: 14px; font-weight: 700; letter-spacing: 0.24em; }
 .tab.active { background: #141210; color: #fff; }
+
+/* 수리 사진: 모두 같은 따뜻한 톤 */
+.case-photo { filter: sepia(0.14) saturate(1.05) brightness(1.02) contrast(1.03); }
+
+/* 카톡 상담 버튼: 작게 */
+body a.fixed[aria-label="카카오톡 채널 상담하기"] { right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); padding: 8px 12px 8px 10px; gap: 5px; }
+body a.fixed[aria-label="카카오톡 채널 상담하기"] svg { width: 18px; height: 18px; }
+body a.fixed[aria-label="카카오톡 채널 상담하기"] span { font-size: 12px; }
