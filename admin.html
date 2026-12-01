@@ -10,6 +10,17 @@
 <style>
   .spinner { border: 3px solid color-mix(in srgb, var(--color-black) 13%, transparent); border-top-color: var(--color-white); border-radius: 50%; width: 16px; height: 16px; display:inline-block; animation: spin 0.8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
+  .full-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+  /* 휴대폰: 접수·문의 표를 카드 형태로 */
+  @media (max-width: 767px) {
+    .card-table, .card-table tbody, .card-table tr, .card-table td { display: block; width: 100%; min-width: 0; }
+    .card-table thead { display: none; }
+    .card-table tr { padding: 8px 0; }
+    .card-table td { display: flex; gap: 12px; max-width: none; padding-top: 4px; padding-bottom: 4px; white-space: normal; }
+    .card-table td::before { content: attr(data-label); flex: 0 0 4.5rem; font-size: 12px; color: #9ca3af; }
+    .card-table td.full-text { display: block; white-space: pre-wrap; }
+    .card-table td.full-text::before { display: block; }
+  }
 </style>
 <link rel="stylesheet" href="theme.css">
 <link rel="icon" href="logo-icon.svg" type="image/svg+xml">
@@ -71,7 +82,7 @@
     <div id="statsRow" class="grid grid-cols-3 gap-3 mb-6"></div>
 
     <div class="bg-white rounded shadow-sm border border-gray-100 overflow-x-auto">
-      <table class="w-full text-sm min-w-[700px]">
+      <table class="card-table w-full text-sm md:min-w-[700px]">
         <thead class="bg-gray-50 text-gray-500 text-xs">
           <tr>
             <th class="text-left px-4 py-3">접수일시</th>
@@ -93,7 +104,7 @@
   <section id="inquiriesView" class="hidden">
     <h1 class="text-lg font-bold mb-6">문의 리스트</h1>
     <div class="bg-white rounded shadow-sm border border-gray-100 overflow-x-auto">
-      <table class="w-full text-sm min-w-[600px]">
+      <table class="card-table w-full text-sm md:min-w-[600px]">
         <thead class="bg-gray-50 text-gray-500 text-xs">
           <tr>
             <th class="text-left px-4 py-3">문의일시</th>
@@ -296,13 +307,13 @@
       const date = r.createdAt?.toDate ? r.createdAt.toDate().toLocaleString('ko-KR') : '-';
       const photos = (Array.isArray(r.photoURLs) ? r.photoURLs : []).map(safeUrl).filter(Boolean).map(url => `<a href="${url}" target="_blank" rel="noopener" class="inline-block"><img src="${url}" class="w-8 h-8 rounded object-cover inline-block mr-1"></a>`).join('') || '-';
       return `<tr>
-        <td class="px-4 py-3 whitespace-nowrap text-gray-500 text-xs">${date}</td>
-        <td class="px-4 py-3">${escapeHtml(r.customerName)}</td>
-        <td class="px-4 py-3 whitespace-nowrap">${escapeHtml(r.phone)}</td>
-        <td class="px-4 py-3">${escapeHtml(r.deviceType)}${r.modelName ? ' / ' + escapeHtml(r.modelName) : ''}</td>
-        <td class="px-4 py-3 max-w-[220px] truncate" title="${escapeHtml(r.description)}">${escapeHtml(r.description)}</td>
-        <td class="px-4 py-3">${photos}</td>
-        <td class="px-4 py-3">
+        <td data-label="접수일시" class="px-4 py-3 whitespace-nowrap text-gray-500 text-xs">${date}</td>
+        <td data-label="이름" class="px-4 py-3">${escapeHtml(r.customerName)}</td>
+        <td data-label="연락처" class="px-4 py-3 whitespace-nowrap">${escapeHtml(r.phone)}</td>
+        <td data-label="기기/모델" class="px-4 py-3">${escapeHtml(r.deviceType)}${r.modelName ? ' / ' + escapeHtml(r.modelName) : ''}</td>
+        <td data-label="내용" class="px-4 py-3 md:min-w-[220px] full-text">${escapeHtml(r.description)}</td>
+        <td data-label="사진" class="px-4 py-3"><div>${photos}</div></td>
+        <td data-label="상태" class="px-4 py-3">
           <select data-id="${r.id}" class="statusSelect text-xs rounded px-2 py-1 border-0 ${statusClass(r.status)}">
             <option ${r.status === '대기중' ? 'selected' : ''}>대기중</option>
             <option ${r.status === '처리중' ? 'selected' : ''}>처리중</option>
@@ -324,10 +335,10 @@
     inquiryTableBody.innerHTML = allInquiries.map(q => {
       const date = q.createdAt?.toDate ? q.createdAt.toDate().toLocaleString('ko-KR') : '-';
       return `<tr>
-        <td class="px-4 py-3 whitespace-nowrap text-gray-500 text-xs">${date}</td>
-        <td class="px-4 py-3">${escapeHtml(q.name)}</td>
-        <td class="px-4 py-3 whitespace-nowrap">${escapeHtml(q.phone)}</td>
-        <td class="px-4 py-3 max-w-[320px]">${escapeHtml(q.message)}</td>
+        <td data-label="문의일시" class="px-4 py-3 whitespace-nowrap text-gray-500 text-xs">${date}</td>
+        <td data-label="이름" class="px-4 py-3">${escapeHtml(q.name)}</td>
+        <td data-label="연락처" class="px-4 py-3 whitespace-nowrap">${escapeHtml(q.phone)}</td>
+        <td data-label="문의 내용" class="px-4 py-3 md:min-w-[320px] full-text">${escapeHtml(q.message)}</td>
       </tr>`;
     }).join('');
   }
