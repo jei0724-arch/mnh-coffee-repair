@@ -3,7 +3,9 @@
 import { db } from "./firebase-config.js";
 import { escapeHtml } from "./utils.js";
 import { parseText, mergeParts } from "./parts-parser.js";
-import { collection, query, orderBy, onSnapshot, doc, getDoc, addDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { chargePrice, toCsv } from "./erp-calc.js";
+import { moveStock, errorText as stockErrorText } from "./erp-common.js";
+import { collection, query, orderBy, onSnapshot, doc, getDoc, addDoc, deleteDoc, writeBatch, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const CHUNK_SIZE = 800; // 문서 1개 용량 제한(1MB) 때문에 나눠 저장. 읽기 횟수도 적게 듦
 const RESULT_LIMIT = 50;
@@ -155,32 +157,35 @@ function renderResults() {
     <td data-label="재고" class="px-4 py-3 md:text-right">${p.q ?? '-'}</td>
     <td data-label="매입가" class="px-4 py-3 md:text-right whitespace-nowrap">${won(p.w)}</td>
     <td data-label="소비자가" class="px-4 py-3 md:text-right whitespace-nowrap">${won(p.r)}</td>
+    <td data-label="청구가" class="px-4 py-3 md:text-right whitespace-nowrap">${won(chargePrice(p.r))}</td>
     <td data-label="" class="px-4 py-3"><button type="button" class="addBtn text-xs font-semibold bg-ink text-white rounded px-3 py-1.5 whitespace-nowrap" data-n="${escapeHtml(p.n)}">담기</button></td>
   </tr>`).join('');
 }
 
 // ── 발주 목록 ──
-function addToCart(n) {
+export function addToCart(n) {
   const p = partMap.get(n);
-  if (!p) return;
+  if (!p) return false;
   const item = cart.find((c) => c.n === n);
   if (item) item.qty += 1;
   else cart.push({ n: p.n, s: p.s, d: p.d, w: p.w, r: p.r, qty: 1 });
   saveCart();
   renderCart();
   showMessage('cartMessage', `${p.s} 담았습니다.`);
+  return true;
 }
 
 function totals() {
   const sum = (key) => cart.reduce((acc, c) => acc + (c[key] || 0) * c.qty, 0);
-  return { wholesale: sum('w'), retail: sum('r'), noPrice: cart.filter((c) => c.w == null).length };
+  const charge = cart.reduce((acc, c) => acc + (chargePrice(c.r) || 0) * c.qty, 0);
+  return { wholesale: sum('w'), retail: sum('r'), charge, noPrice: cart.filter((c) => c.w == null).length };
 }
 
 function renderTotals() {
-  const { wholesale, retail, noPrice } = totals();
+  const { wholesale, retail, charge, noPrice } = totals();
   const vat = $('vatCheck').checked ? 1.1 : 1;
   const box = (label, value) => `<div class="border border-gray-100 rounded p-3"><div class="text-xs text-gray-400">${label}</div><div class="text-lg font-bold mt-1">${won(Math.round(value * vat))}</div></div>`;
-  $('cartTotals').innerHTML = box('매입가 합계', wholesale) + box('소비자가 합계', retail) + box('차액(마진)', retail - wholesale);
+  $('cartTotals').innerHTML = box('매입가 합계', wholesale) + box('소비자가 합계', retail) + box('청구가 합계 (소비자가+30%)', charge) + box('차액 (청구가-매입가)', charge - wholesale);
   $('cartNoPrice').textContent = noPrice ? `단가가 없는 부품 ${noPrice}개는 합계에서 빠졌습니다.` : '';
 }
 
@@ -228,11 +233,8 @@ async function copyOrder() {
 
 function downloadCsv() {
   if (!cart.length) return showMessage('cartMessage', '담은 부품이 없습니다.', true);
-  // = + - @ 로 시작하는 글자는 엑셀이 수식으로 실행하므로 앞에 ' 를 붙임
-  const cell = (v) => `"${String(v).replace(/^([=+\-@])/, "'$1").replace(/"/g, '""')}"`;
-  const csv = [HEADER, ...orderRows()].map((r) => r.map(cell).join(',')).join('\r\n');
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + toCsv([HEADER, ...orderRows()])], { type: 'text/csv;charset=utf-8' }));
   a.download = `발주_${new Date().toLocaleDateString('sv-SE')}.csv`;
   a.click();
   URL.revokeObjectURL(a.href);
@@ -288,6 +290,21 @@ function renderOrders() {
   }).join('');
 }
 
+async function setOrderStatus(id, status) {
+  const ref = doc(db, 'purchaseOrders', id);
+  await runTransaction(db, async (tx) => {
+    const order = (await tx.get(ref)).data();
+    if (!order) return;
+    const stocked = status === '입고완료';
+    if (stocked !== !!order.stocked) {
+      for (const c of order.items) {
+        moveStock(tx, { n: c.n, s: c.s, d: c.d, delta: stocked ? c.qty : -c.qty }, stocked ? '입고' : '출고', stocked ? '발주 입고' : '입고 취소');
+      }
+    }
+    tx.update(ref, { status, stocked });
+  });
+}
+
 function reorder(id) {
   const order = orders.find((o) => o.id === id);
   if (!order) return;
@@ -332,14 +349,14 @@ $('cartClearBtn').addEventListener('click', () => {
 
 $('orderList').addEventListener('change', async (e) => {
   if (!e.target.matches('.orderStatus')) return;
-  try { await updateDoc(doc(db, 'purchaseOrders', e.target.dataset.id), { status: e.target.value }); }
-  catch (err) { alert('상태 변경 실패: ' + errorText(err)); renderOrders(); }
+  try { await setOrderStatus(e.target.dataset.id, e.target.value); }
+  catch (err) { alert('상태 변경 실패: ' + stockErrorText(err)); renderOrders(); }
 });
 $('orderList').addEventListener('click', async (e) => {
   const re = e.target.closest('.reorderBtn');
   if (re) return reorder(re.dataset.id);
   const del = e.target.closest('.orderDeleteBtn');
-  if (!del || !confirm('이 발주 내역을 삭제할까요?')) return;
+  if (!del || !confirm('이 발주 내역을 삭제할까요? (입고한 재고는 그대로 남고, 공급사 미지급 목록에서는 빠집니다)')) return;
   try { await deleteDoc(doc(db, 'purchaseOrders', del.dataset.id)); }
   catch (err) { alert('삭제 실패: ' + errorText(err)); }
 });
@@ -353,6 +370,14 @@ $('importFile').addEventListener('change', async (e) => {
 $('importText').addEventListener('input', () => { pending = null; $('partsSaveBtn').disabled = true; });
 $('importPreviewBtn').addEventListener('click', previewImport);
 $('partsSaveBtn').addEventListener('click', saveImport);
+
+// 재고·정산 화면에서 쓰는 부품 찾기
+export const getPart = (n) => partMap.get(n);
+export function searchParts(text, count) {
+  const terms = String(text).trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!terms.length) return [];
+  return (parts || []).filter((p) => terms.every((t) => `${p.n} ${p.s} ${p.d}`.toLowerCase().includes(t))).slice(0, count);
+}
 
 // 관리자 로그인/로그아웃에 맞춰 호출
 export function startParts() {

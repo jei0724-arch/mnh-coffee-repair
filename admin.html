@@ -22,6 +22,17 @@
     .card-table td.full-text { display: block; white-space: pre-wrap; }
     .card-table td.full-text::before { display: block; }
   }
+  /* 견적서·거래명세서는 인쇄할 때만 보임 */
+  #printArea { display: none; }
+  @media print {
+    body > * { display: none !important; }
+    body > #printArea { display: block !important; padding: 8mm; color: #000; }
+    #printArea h1 { font-size: 22px; font-weight: 700; text-align: center; margin-bottom: 12px; }
+    #printArea p { font-size: 12px; margin: 8px 0; }
+    #printArea table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    #printArea th, #printArea td { border: 1px solid #999; padding: 4px 6px; text-align: left; }
+    #printArea .num { text-align: right; }
+  }
 </style>
 <link rel="stylesheet" href="theme.css">
 <link rel="icon" href="logo-icon.svg" type="image/svg+xml">
@@ -67,6 +78,9 @@
     <button data-view="inquiries" class="viewTab tab text-sm font-medium px-4 py-2 rounded bg-white border border-gray-200">문의 리스트</button>
     <button data-view="cases" class="viewTab tab text-sm font-medium px-4 py-2 rounded bg-white border border-gray-200">수리 사례 관리</button>
     <button data-view="parts" class="viewTab tab text-sm font-medium px-4 py-2 rounded bg-white border border-gray-200">부품 발주</button>
+    <button data-view="stock" class="viewTab tab text-sm font-medium px-4 py-2 rounded bg-white border border-gray-200">재고</button>
+    <button data-view="settle" class="viewTab tab text-sm font-medium px-4 py-2 rounded bg-white border border-gray-200">정산</button>
+    <button data-view="report" class="viewTab tab text-sm font-medium px-4 py-2 rounded bg-white border border-gray-200">매출 현황</button>
   </div>
 
   <!-- 접수 리스트 -->
@@ -210,6 +224,7 @@
             <th class="text-right px-4 py-3">재고</th>
             <th class="text-right px-4 py-3">매입가</th>
             <th class="text-right px-4 py-3">소비자가</th>
+            <th class="text-right px-4 py-3">청구가</th>
             <th class="text-left px-4 py-3"></th>
           </tr>
         </thead>
@@ -256,12 +271,138 @@
     <div id="orderList" class="space-y-3"></div>
     <p id="orderEmpty" class="text-center text-gray-400 text-sm py-10">저장한 발주가 없습니다.</p>
   </section>
+  <!-- 재고 (동작: admin-stock.js) -->
+  <section id="stockView" class="hidden">
+    <h1 class="text-lg font-bold mb-2">매장 재고</h1>
+    <p id="stockSummary" class="text-xs text-gray-500 mb-4"></p>
+
+    <div class="bg-white rounded shadow-sm border border-gray-100 p-4 mb-6">
+      <h2 class="text-sm font-bold mb-2">입고 · 출고 · 수량 조정</h2>
+      <input type="search" id="stockSearch" placeholder="부품 검색 (예: BES876 tank)" class="w-full border border-gray-200 rounded px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-ink">
+      <div id="stockSearchResults" class="max-h-60 overflow-auto"></div>
+      <form id="stockForm" class="hidden mt-3">
+        <p id="stockSelected" class="text-sm font-semibold mb-2"></p>
+        <div class="flex flex-wrap gap-2">
+          <select id="stockType" class="border border-gray-200 rounded px-3 py-2 text-sm bg-white">
+            <option value="입고">입고 (더하기)</option>
+            <option value="출고">출고 (빼기)</option>
+            <option value="조정">조정 (실제 수량 입력)</option>
+          </select>
+          <input type="number" id="stockQty" min="0" step="1" required placeholder="수량" class="w-24 border border-gray-200 rounded px-3 py-2 text-sm">
+          <input type="text" id="stockReason" maxlength="100" placeholder="사유 (선택)" class="flex-1 min-w-[10rem] border border-gray-200 rounded px-3 py-2 text-sm">
+          <button type="submit" id="stockSubmitBtn" class="text-sm bg-ink text-white font-semibold rounded px-4 py-2 disabled:opacity-40">저장</button>
+        </div>
+      </form>
+      <p id="stockMessage" class="text-xs mt-2 hidden"></p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3 mb-3">
+      <input type="search" id="stockFilter" placeholder="재고 목록에서 찾기" class="flex-1 min-w-[12rem] border border-gray-200 rounded px-3 py-2 text-sm bg-white">
+      <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="stockLowOnly"> 부족한 부품만</label>
+    </div>
+    <div id="stockWrap" class="hidden bg-white rounded shadow-sm border border-gray-100 overflow-x-auto">
+      <table class="card-table w-full text-sm md:min-w-[760px]">
+        <thead class="bg-gray-50 text-gray-500 text-xs">
+          <tr>
+            <th class="text-left px-4 py-3">SKU / 품번</th>
+            <th class="text-left px-4 py-3">부품명</th>
+            <th class="text-right px-4 py-3">보유</th>
+            <th class="text-left px-4 py-3">최소 수량</th>
+            <th class="text-left px-4 py-3"></th>
+          </tr>
+        </thead>
+        <tbody id="stockRows" class="divide-y divide-gray-100"></tbody>
+      </table>
+    </div>
+    <p id="stockEmpty" class="text-center text-gray-400 text-sm py-8">표시할 재고가 없습니다. 위에서 부품을 검색해 입고해 주세요.</p>
+    <p id="stockListMessage" class="text-xs mt-2 hidden"></p>
+
+    <h2 class="text-lg font-bold mt-8 mb-3">최근 이력 (50건)</h2>
+    <ul id="stockMoves" class="text-xs"></ul>
+    <p id="stockMoveEmpty" class="text-gray-400 text-sm">이력이 없습니다.</p>
+  </section>
+
+  <!-- 정산 (동작: admin-settle.js) -->
+  <section id="settleView" class="hidden">
+    <h1 id="settleFormTitle" class="text-lg font-bold mb-4">새 정산 작성</h1>
+    <form id="settleForm" class="bg-white rounded shadow-sm border border-gray-100 p-4 md:p-6 space-y-4">
+      <select id="settleRepair" class="w-full border border-gray-200 rounded px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-ink"><option value="">접수 건 불러오기 (선택)</option></select>
+      <div class="grid md:grid-cols-4 gap-3">
+        <label class="block text-sm font-bold">날짜<input name="date" type="date" required class="w-full border border-gray-200 rounded px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-ink font-normal mt-1.5"></label>
+        <label class="block text-sm font-bold">고객명<input name="customerName" type="text" required maxlength="50" class="w-full border border-gray-200 rounded px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-ink font-normal mt-1.5"></label>
+        <label class="block text-sm font-bold">연락처<input name="phone" type="tel" maxlength="20" class="w-full border border-gray-200 rounded px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-ink font-normal mt-1.5"></label>
+        <label class="block text-sm font-bold">기기 · 작업 내용<input name="title" type="text" maxlength="100" class="w-full border border-gray-200 rounded px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-ink font-normal mt-1.5"></label>
+      </div>
+
+      <div>
+        <p class="text-sm font-bold mb-1.5">사용 부품 <span class="font-normal text-gray-400">(청구 단가 = 소비자가 + 30%, 부가세 별도)</span></p>
+        <input type="search" id="settlePartSearch" placeholder="부품 검색해서 추가" class="w-full border border-gray-200 rounded px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-ink">
+        <div id="settlePartResults" class="max-h-60 overflow-auto"></div>
+        <div id="settleItemsWrap" class="hidden overflow-x-auto mt-2">
+          <table class="card-table w-full text-sm">
+            <thead class="bg-gray-50 text-gray-500 text-xs">
+              <tr><th class="text-left px-3 py-2">부품</th><th class="text-left px-3 py-2">청구 단가</th><th class="text-left px-3 py-2">수량</th><th class="text-left px-3 py-2">매장 재고 차감</th><th></th></tr>
+            </thead>
+            <tbody id="settleItems" class="divide-y divide-gray-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-3">
+        <label class="block text-sm font-bold">공임 (부가세 별도)<input name="labor" type="number" min="0" step="1" inputmode="numeric" placeholder="0" class="w-full border border-gray-200 rounded px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-ink font-normal mt-1.5"></label>
+        <label class="block text-sm font-bold">출장비 (부가세 별도)<input name="travel" type="number" min="0" step="1" inputmode="numeric" placeholder="0" class="w-full border border-gray-200 rounded px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-ink font-normal mt-1.5"></label>
+        <label class="block text-sm font-bold">고객 입금액 (부가세 포함)<input name="received" type="number" min="0" step="1" inputmode="numeric" placeholder="0" class="w-full border border-gray-200 rounded px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-ink font-normal mt-1.5"></label>
+        <label class="block text-sm font-bold">기사 · 협력업체 이름<input name="partnerName" type="text" maxlength="50" class="w-full border border-gray-200 rounded px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-ink font-normal mt-1.5"></label>
+        <label class="block text-sm font-bold">기사 · 협력업체 분배액<input name="partnerAmount" type="number" min="0" step="1" inputmode="numeric" placeholder="0" class="w-full border border-gray-200 rounded px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-ink font-normal mt-1.5"></label>
+        <label class="block text-sm font-bold">메모<input name="memo" type="text" maxlength="500" class="w-full border border-gray-200 rounded px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-ink font-normal mt-1.5"></label>
+      </div>
+
+      <div id="settleTotals" class="grid grid-cols-2 md:grid-cols-3 gap-3"></div>
+
+      <div class="flex flex-wrap gap-2">
+        <button type="submit" id="settleSaveBtn" class="text-sm bg-ink text-white font-semibold rounded px-4 py-2 disabled:opacity-40">정산 저장</button>
+        <button type="button" id="settleFullBtn" class="text-sm border border-ink/30 rounded px-4 py-2">전액 입금 입력</button>
+        <button type="button" id="quoteBtn" class="text-sm border border-ink/30 rounded px-4 py-2">견적서 인쇄</button>
+        <button type="button" id="invoiceBtn" class="text-sm border border-ink/30 rounded px-4 py-2">거래명세서 인쇄</button>
+        <button type="button" id="settleNewBtn" class="text-sm text-gray-500 px-2 py-2">새로 작성</button>
+      </div>
+      <p id="settleMessage" class="text-xs mt-2 hidden"></p>
+    </form>
+
+    <h2 class="text-lg font-bold mt-8 mb-3">정산 목록</h2>
+    <div class="flex flex-wrap items-center gap-3 mb-3">
+      <input type="search" id="settleFilter" placeholder="고객명 · 연락처 · 내용 검색" class="flex-1 min-w-[12rem] border border-gray-200 rounded px-3 py-2 text-sm bg-white">
+      <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="settleUnpaidOnly"> 미수금만</label>
+    </div>
+    <div id="settleList" class="space-y-3"></div>
+    <p id="settleEmpty" class="text-center text-gray-400 text-sm py-8">정산 내역이 없습니다.</p>
+    <p id="settleListMessage" class="text-xs mt-2 hidden"></p>
+  </section>
+
+  <!-- 매출 현황 (동작: admin-settle.js) -->
+  <section id="reportView" class="hidden">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <h1 class="text-lg font-bold">매출 현황</h1>
+      <div class="flex gap-2">
+        <input type="month" id="reportMonth" class="border border-gray-200 rounded px-3 py-2 text-sm bg-white">
+        <button type="button" id="reportCsvBtn" class="text-sm border border-ink/30 rounded px-4 py-2">엑셀(CSV) 받기</button>
+      </div>
+    </div>
+    <div id="reportStats" class="grid grid-cols-2 md:grid-cols-3 gap-3"></div>
+    <h2 class="text-lg font-bold mt-8 mb-3">남은 정산 (전체 기간)</h2>
+    <div id="reportUnpaid" class="grid md:grid-cols-3 gap-3 items-start"></div>
+    <p id="reportMessage" class="text-xs mt-2 hidden"></p>
+  </section>
 </main>
+
+<div id="printArea"></div>
 
 <script type="module">
   import { db, auth, storage } from "./firebase-config.js";
   import { lookupKey, statusClass, escapeHtml, safeUrl } from "./utils.js";
   import { startParts, stopParts } from "./admin-parts.js";
+  import { startStock, stopStock } from "./admin-stock.js";
+  import { startSettle, stopSettle, setRepairs } from "./admin-settle.js";
   import { collection, query, orderBy, onSnapshot, doc, updateDoc, addDoc, deleteDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
   import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import { ref, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
@@ -296,10 +437,9 @@
     tab.addEventListener('click', () => {
       document.querySelectorAll('.viewTab').forEach(t => t.classList.remove('active'));
       tab.classList.add('active');
-      document.getElementById('repairsView').classList.toggle('hidden', tab.dataset.view !== 'repairs');
-      document.getElementById('inquiriesView').classList.toggle('hidden', tab.dataset.view !== 'inquiries');
-      document.getElementById('casesView').classList.toggle('hidden', tab.dataset.view !== 'cases');
-      document.getElementById('partsView').classList.toggle('hidden', tab.dataset.view !== 'parts');
+      document.querySelectorAll('.viewTab').forEach(t => {
+        document.getElementById(`${t.dataset.view}View`).classList.toggle('hidden', t !== tab);
+      });
     });
   });
 
@@ -325,11 +465,15 @@
       subscribeInquiries();
       subscribeCases();
       startParts();
+      startStock();
+      startSettle();
     } else {
       loginView.classList.remove('hidden');
       dashboardView.classList.add('hidden');
       logoutBtn.classList.add('hidden');
       stopParts();
+      stopStock();
+      stopSettle();
     }
   });
 
@@ -338,6 +482,7 @@
     onSnapshot(q, (snap) => {
       allRepairs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       renderRepairs();
+      setRepairs(allRepairs);
       snap.docChanges()
         .filter(change => change.type !== 'removed')
         .forEach(change => syncLookup(change.doc.id, change.doc.data()));
