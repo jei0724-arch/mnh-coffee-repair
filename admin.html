@@ -6,19 +6,20 @@
 <title>관리자 - M&H 엠엔에이치</title>
 <meta name="robots" content="noindex, nofollow">
 <script src="https://cdn.tailwindcss.com"></script>
+<script src="tw.js"></script>
 <style>
-  body { font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif; }
-  .spinner { border: 3px solid #e5e7eb; border-top-color: #fff; border-radius: 50%; width: 16px; height: 16px; display:inline-block; animation: spin 0.8s linear infinite; }
+  .spinner { border: 3px solid color-mix(in srgb, var(--color-black) 13%, transparent); border-top-color: var(--color-white); border-radius: 50%; width: 16px; height: 16px; display:inline-block; animation: spin 0.8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 </style>
 <link rel="stylesheet" href="theme.css">
+<link rel="icon" href="logo-icon.svg" type="image/svg+xml">
 </head>
-<body class="bg-[#f6f4f1] text-gray-800">
+<body class="bg-ivory text-gray-800">
 
-<header class="bg-[#141210] text-white">
+<header class="bg-ink text-white">
   <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
     <a href="index.html" class="flex items-center gap-2.5">
-      <span class="brand-mark">M&amp;H</span>
+      <img src="logo-icon.svg" alt="M&amp;H 로고" width="40" height="40" class="w-10 h-10 rounded border border-copper/60">
       <span class="leading-tight">
         <span class="block font-bold">엠엔에이치 관리자</span>
         <span class="block text-[11px] text-white/60">커피 머신 전문 수리</span>
@@ -30,14 +31,14 @@
 
 <!-- 로그인 화면 -->
 <div id="loginView" class="max-w-sm mx-auto mt-20 px-6">
-  <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+  <div class="bg-white rounded shadow-sm border border-gray-100 p-8">
     <h1 class="text-lg font-bold mb-6 text-center">관리자 로그인</h1>
     <form id="loginForm" class="space-y-3">
       <input type="email" id="email" required placeholder="이메일"
-        class="w-full border border-gray-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#141210]">
+        class="w-full border border-gray-200 rounded px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ink">
       <input type="password" id="password" required placeholder="비밀번호"
-        class="w-full border border-gray-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#141210]">
-      <button type="submit" class="w-full bg-[#141210] hover:bg-[#2b2723] text-white font-semibold py-2.5 rounded-full text-sm">로그인</button>
+        class="w-full border border-gray-200 rounded px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ink">
+      <button type="submit" class="w-full bg-ink hover:bg-ink/85 text-white font-semibold py-2.5 rounded text-sm">로그인</button>
       <p id="loginError" class="text-red-500 text-xs text-center hidden"></p>
     </form>
     <p class="text-xs text-gray-400 mt-4 text-center">
@@ -50,16 +51,16 @@
 <main id="dashboardView" class="max-w-6xl mx-auto px-6 py-8 hidden">
 
   <div class="flex flex-wrap gap-2 mb-6">
-    <button data-view="repairs" class="viewTab tab active text-sm font-medium px-4 py-2 rounded-full bg-white border border-gray-200">접수 리스트</button>
-    <button data-view="inquiries" class="viewTab tab text-sm font-medium px-4 py-2 rounded-full bg-white border border-gray-200">문의 리스트</button>
-    <button data-view="cases" class="viewTab tab text-sm font-medium px-4 py-2 rounded-full bg-white border border-gray-200">수리 사례 관리</button>
+    <button data-view="repairs" class="viewTab tab active text-sm font-medium px-4 py-2 rounded bg-white border border-gray-200">접수 리스트</button>
+    <button data-view="inquiries" class="viewTab tab text-sm font-medium px-4 py-2 rounded bg-white border border-gray-200">문의 리스트</button>
+    <button data-view="cases" class="viewTab tab text-sm font-medium px-4 py-2 rounded bg-white border border-gray-200">수리 사례 관리</button>
   </div>
 
   <!-- 접수 리스트 -->
   <section id="repairsView">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
       <h1 class="text-lg font-bold">접수 리스트</h1>
-      <select id="statusFilter" class="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white">
+      <select id="statusFilter" class="border border-gray-200 rounded px-3 py-2 text-sm bg-white">
         <option value="all">전체 상태</option>
         <option value="대기중">대기중</option>
         <option value="처리중">처리중</option>
@@ -69,7 +70,7 @@
 
     <div id="statsRow" class="grid grid-cols-3 gap-3 mb-6"></div>
 
-    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-x-auto">
+    <div class="bg-white rounded shadow-sm border border-gray-100 overflow-x-auto">
       <table class="w-full text-sm min-w-[700px]">
         <thead class="bg-gray-50 text-gray-500 text-xs">
           <tr>
@@ -91,7 +92,7 @@
   <!-- 문의 리스트 -->
   <section id="inquiriesView" class="hidden">
     <h1 class="text-lg font-bold mb-6">문의 리스트</h1>
-    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-x-auto">
+    <div class="bg-white rounded shadow-sm border border-gray-100 overflow-x-auto">
       <table class="w-full text-sm min-w-[600px]">
         <thead class="bg-gray-50 text-gray-500 text-xs">
           <tr>
@@ -111,16 +112,16 @@
   <section id="casesView" class="hidden">
     <h1 id="caseFormTitle" class="text-lg font-bold mb-6">수리 사례 등록</h1>
 
-    <form id="caseForm" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-5 mb-10">
+    <form id="caseForm" class="bg-white rounded shadow-sm border border-gray-100 p-6 space-y-5 mb-10">
       <div class="grid md:grid-cols-2 gap-5">
         <div>
           <label class="block text-sm font-bold mb-1.5">제목 <span class="text-red-500">*</span></label>
           <input type="text" name="title" required placeholder="예: 펌프 소음 및 압력 저하 수리"
-            class="w-full border border-gray-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#141210]">
+            class="w-full border border-gray-200 rounded px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ink">
         </div>
         <div>
           <label class="block text-sm font-bold mb-1.5">카테고리 <span class="text-red-500">*</span></label>
-          <select name="category" required class="w-full border border-gray-200 rounded-lg px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#141210]">
+          <select name="category" required class="w-full border border-gray-200 rounded px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-ink">
             <option value="home">가정용 전자동 머신</option>
             <option value="commercial">상업용 그룹헤드 머신</option>
             <option value="capsule">캡슐 커피머신</option>
@@ -131,12 +132,12 @@
       <div>
         <div class="flex items-center justify-between mb-1.5">
           <label class="block text-sm font-bold">수리 내용 <span class="text-red-500">*</span></label>
-          <button type="button" id="aiGenerateBtn" class="text-xs font-semibold text-[#141210] border border-[#141210]/30 rounded-full px-3 py-1 hover:bg-[#f3ece2] disabled:opacity-40 disabled:cursor-not-allowed">
+          <button type="button" id="aiGenerateBtn" class="text-xs font-semibold text-ink border border-ink/30 rounded px-3 py-1 hover:bg-ivory disabled:opacity-40 disabled:cursor-not-allowed">
             <span id="aiGenerateText">✨ AI로 자동 작성</span>
           </button>
         </div>
         <textarea name="description" required rows="4" placeholder="증상과 수리 내용을 적어주세요"
-          class="w-full border border-gray-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#141210] resize-none"></textarea>
+          class="w-full border border-gray-200 rounded px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ink resize-none"></textarea>
         <p id="aiError" class="text-red-500 text-xs mt-1 hidden"></p>
       </div>
 
@@ -144,17 +145,17 @@
         <div>
           <label class="block text-sm font-bold mb-1.5">고장 전 사진 <span class="text-gray-400 font-normal">(수정 시 비워두면 기존 사진 유지)</span></label>
           <input type="file" name="beforePhoto" accept="image/*"
-            class="w-full text-sm border border-dashed border-gray-300 rounded-lg px-3.5 py-2.5 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:bg-[#f3ece2] file:text-[#141210] file:text-sm">
+            class="w-full text-sm border border-dashed border-gray-300 rounded px-3.5 py-2.5 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:bg-ivory file:text-ink file:text-sm">
         </div>
         <div>
           <label class="block text-sm font-bold mb-1.5">수리 후 사진 <span class="text-gray-400 font-normal">(수정 시 비워두면 기존 사진 유지)</span></label>
           <input type="file" name="afterPhoto" accept="image/*"
-            class="w-full text-sm border border-dashed border-gray-300 rounded-lg px-3.5 py-2.5 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:bg-[#f3ece2] file:text-[#141210] file:text-sm">
+            class="w-full text-sm border border-dashed border-gray-300 rounded px-3.5 py-2.5 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:bg-ivory file:text-ink file:text-sm">
         </div>
       </div>
 
       <div class="flex items-center gap-3">
-        <button type="submit" id="caseSubmitBtn" class="bg-[#141210] hover:bg-[#2b2723] text-white font-semibold px-6 py-3 rounded-full text-sm">
+        <button type="submit" id="caseSubmitBtn" class="bg-ink hover:bg-ink/85 text-white font-semibold px-6 py-3 rounded text-sm">
           <span id="caseSubmitText">사례 등록</span>
         </button>
         <button type="button" id="caseCancelBtn" class="hidden text-sm text-gray-500 hover:text-gray-700">취소</button>
@@ -170,7 +171,7 @@
 
 <script type="module">
   import { db, auth, storage } from "./firebase-config.js";
-  import { escapeHtml, safeUrl } from "./utils.js";
+  import { statusClass, escapeHtml, safeUrl } from "./utils.js";
   import { collection, query, orderBy, onSnapshot, doc, updateDoc, addDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
   import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import { ref, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
@@ -255,15 +256,13 @@
     });
   }
 
-  const statusColor = { '대기중': 'bg-yellow-100 text-yellow-700', '처리중': 'bg-blue-100 text-blue-700', '완료': 'bg-[#f3ece2] text-[#141210]' };
-
   function renderRepairs() {
     const filter = statusFilter.value;
     const rows = filter === 'all' ? allRepairs : allRepairs.filter(r => r.status === filter);
 
     statsRow.innerHTML = ['대기중', '처리중', '완료'].map(s => {
       const count = allRepairs.filter(r => r.status === s).length;
-      return `<div class="bg-white rounded-xl border border-gray-100 p-4 text-center">
+      return `<div class="bg-white rounded border border-gray-100 p-4 text-center">
         <div class="text-2xl font-bold">${count}</div>
         <div class="text-xs text-gray-400 mt-1">${s}</div>
       </div>`;
@@ -281,7 +280,7 @@
         <td class="px-4 py-3 max-w-[220px] truncate" title="${escapeHtml(r.description)}">${escapeHtml(r.description)}</td>
         <td class="px-4 py-3">${photos}</td>
         <td class="px-4 py-3">
-          <select data-id="${r.id}" class="statusSelect text-xs rounded-full px-2 py-1 border-0 ${statusColor[r.status] || 'bg-gray-100'}">
+          <select data-id="${r.id}" class="statusSelect text-xs rounded px-2 py-1 border-0 ${statusClass(r.status)}">
             <option ${r.status === '대기중' ? 'selected' : ''}>대기중</option>
             <option ${r.status === '처리중' ? 'selected' : ''}>처리중</option>
             <option ${r.status === '완료' ? 'selected' : ''}>완료</option>
@@ -354,7 +353,7 @@
   function renderCases() {
     caseEmptyMsg.classList.toggle('hidden', allCases.length > 0);
     caseList.innerHTML = allCases.map(c => `
-      <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+      <div class="bg-white rounded border border-gray-100 overflow-hidden">
         <div class="grid grid-cols-2">
           ${c.beforeURL ? `<img src="${safeUrl(c.beforeURL)}" class="w-full h-28 object-cover">` : `<div class="w-full h-28 bg-gray-100 flex items-center justify-center text-xs text-gray-400">고장 전</div>`}
           ${c.afterURL ? `<img src="${safeUrl(c.afterURL)}" class="w-full h-28 object-cover">` : `<div class="w-full h-28 bg-gray-100 flex items-center justify-center text-xs text-gray-400">수리 후</div>`}
@@ -363,7 +362,7 @@
           <span class="text-xs text-gray-400">${escapeHtml(categoryLabel[c.category] || c.category)}</span>
           <h3 class="font-bold text-sm mt-1">${escapeHtml(c.title)}</h3>
           <div class="flex gap-3 mt-3">
-            <button data-id="${c.id}" class="editCaseBtn text-xs text-[#141210] hover:underline">수정</button>
+            <button data-id="${c.id}" class="editCaseBtn text-xs text-ink hover:underline">수정</button>
             <button data-id="${c.id}" class="deleteCaseBtn text-xs text-red-500 hover:underline">삭제</button>
           </div>
         </div>

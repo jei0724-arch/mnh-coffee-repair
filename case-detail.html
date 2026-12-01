@@ -6,38 +6,35 @@
 <title>수리 사례 상세 - M&H 엠엔에이치</title>
 <meta name="robots" content="noindex, nofollow">
 <script src="https://cdn.tailwindcss.com"></script>
-<style>
-  body { font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif; background:#f6f4f1; color:#1f2937; }
-  .stripe { background-image: repeating-linear-gradient(45deg, #ded4bd 0, #ded4bd 2px, #e9e1d0 2px, #e9e1d0 14px); }
-  .stripe-after { background-image: repeating-linear-gradient(45deg, #cfe0da 0, #cfe0da 2px, #e2eee9 2px, #e2eee9 14px); }
-</style>
+<script src="tw.js"></script>
 <link rel="stylesheet" href="theme.css">
+<link rel="icon" href="logo-icon.svg" type="image/svg+xml">
 </head>
 <body>
 
-<header class="bg-[#141210] text-white sticky top-0 z-20">
+<header class="bg-ink text-white sticky top-0 z-20">
   <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
     <a href="index.html" class="flex items-center gap-2.5">
-      <span class="brand-mark">M&amp;H</span>
+      <img src="logo-icon.svg" alt="M&amp;H 로고" width="40" height="40" class="w-10 h-10 rounded border border-copper/60">
       <span class="leading-tight">
         <span class="block font-bold">엠엔에이치</span>
         <span class="block text-[11px] text-white/60">커피 머신 전문 수리</span>
       </span>
     </a>
     <nav class="hidden md:flex items-center gap-8 text-sm text-white/80">
-      <a href="gallery.html" class="text-white font-medium">수리 사례</a>
+      <a href="gallery.html" class="text-white font-semibold">수리 사례</a>
       <a href="track.html" class="hover:text-white">접수 조회</a>
       <a href="contact.html" class="hover:text-white">문의하기</a>
     </nav>
     <div class="flex items-center gap-2">
-      <a href="request.html" class="btn-copper text-sm font-bold px-3.5 sm:px-5 py-2.5 rounded-full whitespace-nowrap">수리 접수하기</a>
+      <a href="request.html" class="btn-copper text-sm font-bold px-3.5 sm:px-5 py-2.5 rounded whitespace-nowrap">수리 접수하기</a>
       <button id="mobileMenuBtn" class="md:hidden w-10 h-10 -mr-2 flex items-center justify-center text-white" aria-label="메뉴 열기">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
     </div>
   </div>
-  <div id="mobileMenu" class="hidden md:hidden bg-[#2b2723] px-6 py-4 space-y-1 text-sm">
-    <a href="gallery.html" class="block py-2 text-white font-medium">수리 사례</a>
+  <div id="mobileMenu" class="hidden md:hidden bg-ink px-6 py-4 space-y-1 text-sm">
+    <a href="gallery.html" class="block py-2 text-white font-semibold">수리 사례</a>
     <a href="track.html" class="block py-2 text-white/80">접수 조회</a>
     <a href="contact.html" class="block py-2 text-white/80">문의하기</a>
   </div>
@@ -58,17 +55,30 @@
   </div>
 
   <div class="grid md:grid-cols-2 gap-4 mt-8">
-    <div id="beforeBox" class="stripe rounded-2xl aspect-[3/4] flex items-center justify-center text-gray-400 text-sm overflow-hidden">고장 전 사진</div>
-    <div id="afterBox" class="stripe-after rounded-2xl aspect-[3/4] flex items-center justify-center text-gray-400 text-sm overflow-hidden">수리 후 사진</div>
+    <div id="beforeBox" class="bg-ivory border border-ink/20 rounded aspect-[3/4] flex items-center justify-center text-gray-400 text-sm overflow-hidden">고장 전 사진</div>
+    <div id="afterBox" class="bg-ivory border border-copper rounded aspect-[3/4] flex items-center justify-center text-gray-400 text-sm overflow-hidden">수리 후 사진</div>
   </div>
 
-  <div class="bg-white rounded-2xl border border-gray-100 p-6 mt-8">
+  <div class="bg-white rounded border border-gray-100 p-6 mt-8">
     <h2 class="font-bold mb-3">수리 내용</h2>
     <p id="desc" class="text-sm text-gray-600 leading-relaxed"></p>
   </div>
 </main>
 
-<footer class="text-center text-xs text-gray-400 pb-28 md:pb-10">© 2026 M&H Coffee Repair. All rights reserved. · <a href="https://blog.naver.com/mnh2311" target="_blank" rel="noopener" class="hover:text-gray-500">블로그</a> · <a href="admin.html" class="hover:text-gray-500">관리자</a></footer>
+<!-- 업체 정보 -->
+<section class="bg-ink text-white">
+  <div class="max-w-6xl mx-auto px-6 py-12 grid md:grid-cols-3 gap-8 text-sm">
+    <div><span class="block text-copper text-xs mb-2">주소</span>경기도 평택시 진위면 가곡4길 9-99 1층 101호</div>
+    <div><span class="block text-copper text-xs mb-2">영업시간</span>매일 09:00 - 18:00 (예약 후 방문 가능)</div>
+    <div><span class="block text-copper text-xs mb-2">전화 문의</span><a href="tel:010-9996-6388">010-9996-6388</a></div>
+  </div>
+</section>
+
+<footer class="text-center text-xs text-gray-400 pt-8 pb-28 md:pb-10">
+  © 2026 M&H Coffee Repair. All rights reserved. ·
+  <a href="https://blog.naver.com/mnh2311" target="_blank" rel="noopener" class="hover:text-gray-500">블로그</a> ·
+  <a href="admin.html" class="hover:text-gray-500">관리자</a>
+</footer>
 
 <script type="module">
   import { db } from "./firebase-config.js";

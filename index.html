@@ -12,6 +12,7 @@
 <meta name="naver-site-verification" content="4cbbc3e8290d5f289daf1dbc2fa6e9574f676314" />
 <meta name="naver-site-verification" content="88e8dbf62f59a6868f98d51218e542c3ad00f6d0" />
 <script src="https://cdn.tailwindcss.com"></script>
+<script src="tw.js"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -44,14 +45,18 @@
 }
 </script>
 <link rel="stylesheet" href="theme.css">
+<link rel="icon" href="logo-icon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="브레빌 커피머신 수리 - 경기 평택 엠엔에이치(M&H)">
+<meta property="og:image" content="https://mnh-coffee-repair.vercel.app/logo-web.png">
 </head>
 <body>
 
 <!-- Nav -->
-<header class="bg-[#141210] text-white sticky top-0 z-20">
+<header class="bg-ink text-white sticky top-0 z-20">
   <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
     <a href="index.html" class="flex items-center gap-2.5">
-      <span class="brand-mark">M&amp;H</span>
+      <img src="logo-icon.svg" alt="M&amp;H 로고" width="40" height="40" class="w-10 h-10 rounded border border-copper/60">
       <span class="leading-tight">
         <span class="block font-bold">엠엔에이치</span>
         <span class="block text-[11px] text-white/60">커피 머신 전문 수리</span>
@@ -63,13 +68,13 @@
       <a href="contact.html" class="hover:text-white">문의하기</a>
     </nav>
     <div class="flex items-center gap-2">
-      <a href="request.html" class="btn-copper text-sm font-bold px-3.5 sm:px-5 py-2.5 rounded-full whitespace-nowrap">수리 접수하기</a>
+      <a href="request.html" class="btn-copper text-sm font-bold px-3.5 sm:px-5 py-2.5 rounded whitespace-nowrap">수리 접수하기</a>
       <button id="mobileMenuBtn" class="md:hidden w-10 h-10 -mr-2 flex items-center justify-center text-white" aria-label="메뉴 열기">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
     </div>
   </div>
-  <div id="mobileMenu" class="hidden md:hidden bg-[#2b2723] px-6 py-4 space-y-1 text-sm">
+  <div id="mobileMenu" class="hidden md:hidden bg-ink px-6 py-4 space-y-1 text-sm">
     <a href="gallery.html" class="block py-2 text-white/80">수리 사례</a>
     <a href="track.html" class="block py-2 text-white/80">접수 조회</a>
     <a href="contact.html" class="block py-2 text-white/80">문의하기</a>
@@ -82,27 +87,27 @@
 </script>
 
 <!-- Hero -->
-<section class="bg-[#141210] text-white">
+<section class="bg-ink text-white">
   <div class="max-w-6xl mx-auto px-6 py-10 md:py-20 md:grid md:grid-cols-[1.5fr_1fr] md:gap-12 md:items-center">
     <div>
-    <p class="eyebrow !text-[#d2ae78] mb-4">COFFEE MACHINE REPAIR · 평택</p>
-    <h1 class="text-4xl md:text-6xl font-black leading-tight md:leading-[1.25] mb-6">커피머신 수리,<br><span class="text-[#d2ae78]">결과로 보여드립니다</span></h1>
+    <p class="eyebrow eyebrow-dark mb-4">COFFEE MACHINE REPAIR · 평택</p>
+    <h1 class="text-4xl md:text-6xl font-black leading-tight md:leading-[1.25] mb-6">커피머신 수리,<br><span class="text-copper">결과로 보여드립니다</span></h1>
     <p class="text-white/70 leading-relaxed max-w-xl mb-8">브레빌(Breville)을 비롯해 드롱기, 유라, 가찌아 등 가정용 전자동 머신부터 카페 상업용 그룹헤드 머신까지 수리합니다.</p>
     <div class="flex flex-wrap items-center gap-x-6 gap-y-4">
-      <a href="request.html" class="btn-copper font-bold px-8 py-4 rounded-full text-sm">수리 접수 신청</a>
-      <a href="tel:010-9996-6388" class="text-sm font-medium border-b border-[#b08d57] pb-1">전화 상담 010-9996-6388</a>
+      <a href="request.html" class="btn-copper font-bold px-8 py-4 rounded text-sm">수리 접수 신청</a>
+      <a href="tel:010-9996-6388" class="text-sm font-medium border-b border-copper pb-1">전화 상담 010-9996-6388</a>
     </div>
     <ul class="flex flex-wrap gap-2 mt-8 md:mt-12 text-xs text-white/80">
-      <li class="border border-white/20 px-3 py-2">누수</li>
-      <li class="border border-white/20 px-3 py-2">압력 저하</li>
-      <li class="border border-white/20 px-3 py-2">그라인더 고장·소음</li>
-      <li class="border border-white/20 px-3 py-2">에러 표시</li>
-      <li class="border border-white/20 px-3 py-2">펌프·가스켓 교체</li>
-      <li class="border border-white/20 px-3 py-2">분해 세척·스케일 제거</li>
+      <li class="border border-white/20 rounded px-3 py-2">누수</li>
+      <li class="border border-white/20 rounded px-3 py-2">압력 저하</li>
+      <li class="border border-white/20 rounded px-3 py-2">그라인더 고장·소음</li>
+      <li class="border border-white/20 rounded px-3 py-2">에러 표시</li>
+      <li class="border border-white/20 rounded px-3 py-2">펌프·가스켓 교체</li>
+      <li class="border border-white/20 rounded px-3 py-2">분해 세척·스케일 제거</li>
     </ul>
     </div>
     <figure class="mt-8 md:mt-0 w-3/5 md:w-full max-w-sm mx-auto">
-      <img src="hero.jpg" alt="브레빌 커피머신 내부의 밸브 부품을 분리해 수리하는 모습" width="720" height="960" class="case-photo w-full aspect-[3/4] object-cover border border-[#b08d57]">
+      <img src="hero.jpg" alt="브레빌 커피머신 내부의 밸브 부품을 분리해 수리하는 모습" width="720" height="960" class="case-photo rounded w-full aspect-[3/4] object-cover border border-copper">
       <figcaption class="mt-2 text-xs text-white/60 text-center">실제 수리 작업 사진</figcaption>
     </figure>
   </div>
@@ -115,7 +120,7 @@
       <p class="eyebrow mb-2">BEFORE &amp; AFTER</p>
       <h2 class="text-3xl md:text-4xl font-black">실제 수리 사례</h2>
     </div>
-    <a href="gallery.html" class="text-sm font-bold border-b-2 border-[#b08d57] pb-1">전체 사례 보기 →</a>
+    <a href="gallery.html" class="text-sm font-bold border-b-2 border-copper pb-1">전체 사례 보기 →</a>
   </div>
   <div id="homeCases" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
     <p class="text-sm text-gray-400">수리 사례를 불러오는 중입니다.</p>
@@ -128,10 +133,10 @@
     <p class="eyebrow mb-2">PROCESS</p>
     <h2 class="text-3xl font-black mb-10">수리 진행 절차</h2>
     <ol class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 text-sm">
-      <li class="border-t-2 border-[#141210] pt-4"><span class="serif text-[#96743f] font-bold">01</span><h3 class="font-bold text-base my-2">접수</h3><p class="text-gray-500">증상과 사진을 온라인으로 남겨 주세요.</p></li>
-      <li class="border-t-2 border-[#141210] pt-4"><span class="serif text-[#96743f] font-bold">02</span><h3 class="font-bold text-base my-2">연락·예약</h3><p class="text-gray-500">확인 후 1영업일 이내 연락드립니다. 평택은 방문 진단, 그 외 지역은 택배 입고입니다.</p></li>
-      <li class="border-t-2 border-[#141210] pt-4"><span class="serif text-[#96743f] font-bold">03</span><h3 class="font-bold text-base my-2">진단·수리</h3><p class="text-gray-500">원인을 점검하고 수리합니다.</p></li>
-      <li class="border-t-2 border-[#141210] pt-4"><span class="serif text-[#96743f] font-bold">04</span><h3 class="font-bold text-base my-2">결과 확인</h3><p class="text-gray-500">수리 전후 사진과 작업 내역을 남겨 드립니다.</p></li>
+      <li class="border-t-2 border-ink pt-4"><span class="font-semibold">01</span><h3 class="font-bold text-base my-2">접수</h3><p class="text-gray-500">증상과 사진을 온라인으로 남겨 주세요.</p></li>
+      <li class="border-t-2 border-ink pt-4"><span class="font-semibold">02</span><h3 class="font-bold text-base my-2">연락·예약</h3><p class="text-gray-500">확인 후 1영업일 이내 연락드립니다. 평택은 방문 진단, 그 외 지역은 택배 입고입니다.</p></li>
+      <li class="border-t-2 border-ink pt-4"><span class="font-semibold">03</span><h3 class="font-bold text-base my-2">진단·수리</h3><p class="text-gray-500">원인을 점검하고 수리합니다.</p></li>
+      <li class="border-t-2 border-ink pt-4"><span class="font-semibold">04</span><h3 class="font-bold text-base my-2">결과 확인</h3><p class="text-gray-500">수리 전후 사진과 작업 내역을 남겨 드립니다.</p></li>
     </ol>
   </div>
 </section>
@@ -140,23 +145,23 @@
 <section class="max-w-3xl mx-auto px-6 py-20">
   <h2 class="text-2xl font-extrabold mb-6">자주 묻는 질문</h2>
   <div class="space-y-3" id="faqList">
-    <details class="bg-white rounded-2xl border border-gray-100 p-5">
+    <details class="bg-white rounded border border-gray-100 p-5">
       <summary class="font-semibold cursor-pointer">커피 머신에서 소음이 나고 압력이 약해요. 원인이 뭔가요?</summary>
       <p class="text-sm text-gray-500 mt-3 leading-relaxed">보일러 펌프의 진동 흡수 패드가 노후되었거나 내부에 스케일(물때)이 쌓여 압력이 저하되는 경우가 많습니다. 방문 진단 후 펌프 점검 및 스케일 제거로 대부분 해결됩니다.</p>
     </details>
-    <details class="bg-white rounded-2xl border border-gray-100 p-5">
+    <details class="bg-white rounded border border-gray-100 p-5">
       <summary class="font-semibold cursor-pointer">수리 접수부터 완료까지 얼마나 걸리나요?</summary>
       <p class="text-sm text-gray-500 mt-3 leading-relaxed">증상에 따라 다르지만, 보통 방문 진단 1일, 수리 1일 정도 소요됩니다. 부품 수급이 필요한 경우 별도로 안내드립니다.</p>
     </details>
-    <details class="bg-white rounded-2xl border border-gray-100 p-5">
+    <details class="bg-white rounded border border-gray-100 p-5">
       <summary class="font-semibold cursor-pointer">가정용 전자동 머신도 수리가 가능한가요?</summary>
       <p class="text-sm text-gray-500 mt-3 leading-relaxed">네, 가정용 전자동 머신부터 카페에서 사용하는 상업용 그룹헤드 머신, 캡슐 커피머신까지 폭넓게 수리하고 있습니다.</p>
     </details>
-    <details class="bg-white rounded-2xl border border-gray-100 p-5">
+    <details class="bg-white rounded border border-gray-100 p-5">
       <summary class="font-semibold cursor-pointer">방문 수리도 가능한가요?</summary>
       <p class="text-sm text-gray-500 mt-3 leading-relaxed">경기 평택 지역은 예약 후 방문 진단이 가능합니다. 그 외 지역은 택배 입고 수리로 진행됩니다. 자세한 내용은 문의하기 페이지를 이용해 주세요.</p>
     </details>
-    <details class="bg-white rounded-2xl border border-gray-100 p-5">
+    <details class="bg-white rounded border border-gray-100 p-5">
       <summary class="font-semibold cursor-pointer">브레빌(Breville) 커피 머신도 수리하나요?</summary>
       <p class="text-sm text-gray-500 mt-3 leading-relaxed">네, 브레빌 바리스타 익스프레스, 바리스타 프로, 오라클 등 주요 모델을 전문적으로 수리하고 있습니다. 보일러/펌프 고장, 압력 저하, 스케일 누적, 그라인더 소음 등 브레빌 머신에서 흔한 증상에 대한 진단 경험이 많습니다.</p>
     </details>
@@ -164,11 +169,11 @@
 </section>
 
 <!-- 업체 정보 -->
-<section class="bg-[#141210] text-white">
+<section class="bg-ink text-white">
   <div class="max-w-6xl mx-auto px-6 py-12 grid md:grid-cols-3 gap-8 text-sm">
-    <div><span class="block text-[#d2ae78] text-xs mb-2">주소</span>경기도 평택시 진위면 가곡4길 9-99 1층 101호</div>
-    <div><span class="block text-[#d2ae78] text-xs mb-2">영업시간</span>매일 09:00 - 18:00 (예약 후 방문 가능)</div>
-    <div><span class="block text-[#d2ae78] text-xs mb-2">전화 문의</span><a href="tel:010-9996-6388">010-9996-6388</a></div>
+    <div><span class="block text-copper text-xs mb-2">주소</span>경기도 평택시 진위면 가곡4길 9-99 1층 101호</div>
+    <div><span class="block text-copper text-xs mb-2">영업시간</span>매일 09:00 - 18:00 (예약 후 방문 가능)</div>
+    <div><span class="block text-copper text-xs mb-2">전화 문의</span><a href="tel:010-9996-6388">010-9996-6388</a></div>
   </div>
 </section>
 
@@ -197,12 +202,12 @@
       .slice(0, 6);
     if (!list.length) throw new Error('no cases');
     box.innerHTML = list.map(c => `
-      <a href="case-detail.html?id=${encodeURIComponent(c.id)}" class="group block bg-[#141210] text-white overflow-hidden">
+      <a href="case-detail.html?id=${encodeURIComponent(c.id)}" class="group block bg-ink text-white rounded overflow-hidden">
         <div class="grid grid-cols-2 gap-px">
           ${photo(c.beforeURL, 'BEFORE', 'bg-black/70 text-white')}
-          ${photo(c.afterURL, 'AFTER', 'bg-[#b08d57] text-[#141210]')}
+          ${photo(c.afterURL, 'AFTER', 'bg-copper text-ink')}
         </div>
-        <h3 class="font-bold px-4 py-4 group-hover:text-[#d2ae78]">${escapeHtml(c.title)}</h3>
+        <h3 class="font-bold px-4 py-4 group-hover:text-copper-light">${escapeHtml(c.title)}</h3>
       </a>`).join('');
   } catch (err) {
     console.warn(err);

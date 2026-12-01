@@ -27,3 +27,10 @@ export function notify(type) {
   fetch(NOTIFY_URL, { method: 'POST', mode: 'no-cors', keepalive: true, body: new URLSearchParams({ type }) })
     .catch((err) => console.warn('알림 전송 실패', err));
 }
+
+// 접수 상태 배지 색
+export function statusClass(status) {
+  if (status === '처리중') return 'bg-copper text-ink';
+  if (status === '완료') return 'bg-forest text-white';
+  return 'bg-taupe text-white';
+}

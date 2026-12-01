@@ -6,19 +6,23 @@
 <title>문의하기 - M&H 엠엔에이치</title>
 <link rel="canonical" href="https://mnh-coffee-repair.vercel.app/contact.html">
 <script src="https://cdn.tailwindcss.com"></script>
+<script src="tw.js"></script>
 <style>
-  body { font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif; background:#f6f4f1; color:#1f2937; }
-  .spinner { border: 3px solid #e5e7eb; border-top-color: #141210; border-radius: 50%; width: 20px; height: 20px; animation: spin 0.8s linear infinite; }
+  .spinner { border: 3px solid color-mix(in srgb, var(--color-black) 13%, transparent); border-top-color: var(--color-black); border-radius: 50%; width: 20px; height: 20px; animation: spin 0.8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 </style>
 <link rel="stylesheet" href="theme.css">
+<link rel="icon" href="logo-icon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="문의하기 - M&H 엠엔에이치">
+<meta property="og:image" content="https://mnh-coffee-repair.vercel.app/logo-web.png">
 </head>
 <body>
 
-<header class="bg-[#141210] text-white sticky top-0 z-20">
+<header class="bg-ink text-white sticky top-0 z-20">
   <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
     <a href="index.html" class="flex items-center gap-2.5">
-      <span class="brand-mark">M&amp;H</span>
+      <img src="logo-icon.svg" alt="M&amp;H 로고" width="40" height="40" class="w-10 h-10 rounded border border-copper/60">
       <span class="leading-tight">
         <span class="block font-bold">엠엔에이치</span>
         <span class="block text-[11px] text-white/60">커피 머신 전문 수리</span>
@@ -27,19 +31,19 @@
     <nav class="hidden md:flex items-center gap-8 text-sm text-white/80">
       <a href="gallery.html" class="hover:text-white">수리 사례</a>
       <a href="track.html" class="hover:text-white">접수 조회</a>
-      <a href="contact.html" class="text-white font-medium">문의하기</a>
+      <a href="contact.html" class="text-white font-semibold">문의하기</a>
     </nav>
     <div class="flex items-center gap-2">
-      <a href="request.html" class="btn-copper text-sm font-bold px-3.5 sm:px-5 py-2.5 rounded-full whitespace-nowrap">수리 접수하기</a>
+      <a href="request.html" class="btn-copper text-sm font-bold px-3.5 sm:px-5 py-2.5 rounded whitespace-nowrap">수리 접수하기</a>
       <button id="mobileMenuBtn" class="md:hidden w-10 h-10 -mr-2 flex items-center justify-center text-white" aria-label="메뉴 열기">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
     </div>
   </div>
-  <div id="mobileMenu" class="hidden md:hidden bg-[#2b2723] px-6 py-4 space-y-1 text-sm">
+  <div id="mobileMenu" class="hidden md:hidden bg-ink px-6 py-4 space-y-1 text-sm">
     <a href="gallery.html" class="block py-2 text-white/80">수리 사례</a>
     <a href="track.html" class="block py-2 text-white/80">접수 조회</a>
-    <a href="contact.html" class="block py-2 text-white font-medium">문의하기</a>
+    <a href="contact.html" class="block py-2 text-white font-semibold">문의하기</a>
   </div>
 </header>
 <script>
@@ -52,35 +56,48 @@
   <h1 class="text-3xl font-extrabold mb-2">문의하기</h1>
   <p class="text-gray-500 mb-8">수리 접수 전, 간단히 상담받고 싶으신 내용을 남겨주세요</p>
 
-  <form id="contactForm" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8 space-y-6">
+  <form id="contactForm" class="bg-white rounded shadow-sm border border-gray-100 p-6 md:p-8 space-y-6">
     <div class="grid md:grid-cols-2 gap-5">
       <div>
         <label class="block text-sm font-bold mb-1.5">이름 <span class="text-red-500">*</span></label>
         <input type="text" name="name" required placeholder="홍길동"
-          class="w-full border border-gray-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#141210]">
+          class="w-full border border-gray-200 rounded px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ink">
       </div>
       <div>
         <label class="block text-sm font-bold mb-1.5">연락처 <span class="text-red-500">*</span></label>
         <input type="tel" name="phone" required placeholder="010-0000-0000" pattern="[0-9\-]+"
-          class="w-full border border-gray-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#141210]">
+          class="w-full border border-gray-200 rounded px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ink">
       </div>
     </div>
     <div>
       <label class="block text-sm font-bold mb-1.5">문의 내용 <span class="text-red-500">*</span></label>
       <textarea name="message" required rows="5" placeholder="궁금하신 점을 자유롭게 남겨주세요"
-        class="w-full border border-gray-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#141210] resize-none"></textarea>
+        class="w-full border border-gray-200 rounded px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ink resize-none"></textarea>
     </div>
 
     <button type="submit" id="submitBtn"
-      class="w-full bg-[#141210] hover:bg-[#2b2723] text-white font-semibold py-3.5 rounded-full text-sm transition flex items-center justify-center gap-2">
+      class="w-full bg-ink hover:bg-ink/85 text-white font-semibold py-3.5 rounded text-sm transition flex items-center justify-center gap-2">
       <span id="submitText">문의 보내기</span>
     </button>
     <p id="formError" class="text-red-500 text-sm text-center hidden"></p>
-    <p id="formSuccess" class="text-[#141210] text-sm text-center hidden">문의가 접수되었습니다. 빠르게 답변드릴게요.</p>
+    <p id="formSuccess" class="text-ink text-sm text-center hidden">문의가 접수되었습니다. 빠르게 답변드릴게요.</p>
   </form>
 </main>
 
-<footer class="text-center text-xs text-gray-400 pb-28 md:pb-10">© 2026 M&H Coffee Repair. All rights reserved. · <a href="https://blog.naver.com/mnh2311" target="_blank" rel="noopener" class="hover:text-gray-500">블로그</a> · <a href="admin.html" class="hover:text-gray-500">관리자</a></footer>
+<!-- 업체 정보 -->
+<section class="bg-ink text-white">
+  <div class="max-w-6xl mx-auto px-6 py-12 grid md:grid-cols-3 gap-8 text-sm">
+    <div><span class="block text-copper text-xs mb-2">주소</span>경기도 평택시 진위면 가곡4길 9-99 1층 101호</div>
+    <div><span class="block text-copper text-xs mb-2">영업시간</span>매일 09:00 - 18:00 (예약 후 방문 가능)</div>
+    <div><span class="block text-copper text-xs mb-2">전화 문의</span><a href="tel:010-9996-6388">010-9996-6388</a></div>
+  </div>
+</section>
+
+<footer class="text-center text-xs text-gray-400 pt-8 pb-28 md:pb-10">
+  © 2026 M&H Coffee Repair. All rights reserved. ·
+  <a href="https://blog.naver.com/mnh2311" target="_blank" rel="noopener" class="hover:text-gray-500">블로그</a> ·
+  <a href="admin.html" class="hover:text-gray-500">관리자</a>
+</footer>
 
 <script type="module">
   import { db } from "./firebase-config.js";

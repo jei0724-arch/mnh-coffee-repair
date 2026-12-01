@@ -1,21 +1,39 @@
-/* 공통 디자인: 블랙 + 코퍼 + 아이보리
-   Tailwind CDN 스타일이 나중에 삽입되므로 선택자 우선순위를 한 단계 높여 둠 */
+/* 공통 디자인: 정밀한 커피머신 공방 */
 @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Nanum+Myeongjo:wght@700;800&display=swap');
 
-html body { font-family: "Pretendard Variable", Pretendard, -apple-system, "Malgun Gothic", sans-serif; background: #f6f4f1; color: #1c1a18; word-break: keep-all; }
-body h1, body h2, body .serif { font-family: "Nanum Myeongjo", serif; letter-spacing: -0.035em; }
+:root {
+  --color-black: #141210;
+  --color-copper: #b08d57;
+  --color-copper-light: #c6a26a; /* 마우스를 올렸을 때만 사용 */
+  --color-ivory: #f6f4f1;
+  --color-white: #ffffff;
+  --color-taupe: #6f655b; /* 상태: 대기중 */
+  --color-green: #2f4a3c; /* 상태: 완료 */
+}
 
-body header { border-bottom: 1px solid rgba(176, 141, 87, 0.45); }
-.brand-mark { font-family: "Cormorant Garamond", serif; font-weight: 700; font-size: 15px; letter-spacing: 0.02em; color: #d2ae78; border: 1px solid #b08d57; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; }
+/* 폰트: Pretendard 하나. 본문 400, 버튼·항목 이름 600, 제목 800 */
+html body { font-family: "Pretendard Variable", Pretendard, -apple-system, "Malgun Gothic", sans-serif; font-weight: 400; background: var(--color-ivory); color: var(--color-black); word-break: keep-all; }
+body :is(h1, h2, h3) { font-weight: 800 !important; letter-spacing: -0.025em; }
+body :is(button, label, .btn-copper), body :is(.font-medium, .font-semibold, .font-bold) { font-weight: 600; }
+body label:has(input[type="checkbox"]), body label .font-normal { font-weight: 400; }
+body :is(.font-extrabold, .font-black) { font-weight: 800; }
 
-body .rounded-2xl { border-radius: 6px; }
-body a.rounded-full:not(.fixed), body button.rounded-full { border-radius: 3px; }
+body header { border-bottom: 1px solid color-mix(in srgb, var(--color-copper) 45%, transparent); }
 
-.btn-copper { background: #b08d57; color: #141210; }
-.btn-copper:hover { background: #c6a26a; }
-.eyebrow { font-family: "Cormorant Garamond", "Pretendard Variable", serif; color: #96743f; font-size: 14px; font-weight: 700; letter-spacing: 0.24em; }
-.tab.active { background: #141210; color: #fff; }
+/* 모서리 4px (카톡 버튼과 로딩 표시는 예외) */
+input[type="file"]::file-selector-button { border-radius: 4px; }
+
+.btn-copper { background: var(--color-copper); color: var(--color-black); }
+.btn-copper:hover { background: var(--color-copper-light); }
+
+/* 영문 라벨. 밝은 배경: 검정 글자 + 구리색 선 / 어두운 배경: .eyebrow-dark */
+.eyebrow { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; white-space: nowrap; color: var(--color-black); }
+.eyebrow::before { content: ""; width: 24px; height: 2px; background: var(--color-copper); }
+.eyebrow-dark { color: var(--color-copper); }
+.eyebrow-dark::before { display: none; }
+
+.tab.active { background: var(--color-black); color: var(--color-white); }
+select option { background: var(--color-white); color: var(--color-black); }
 
 /* 수리 사진: 모두 같은 따뜻한 톤 */
 .case-photo { filter: sepia(0.14) saturate(1.05) brightness(1.02) contrast(1.03); }
