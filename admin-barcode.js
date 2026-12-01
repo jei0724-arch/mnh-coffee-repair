@@ -2,6 +2,7 @@
 // 품번·SKU가 아닌 바코드는 한 번 연결해 두면 다음부터 바로 인식한다 (parts/barcodes 문서, 관리자만)
 import { db } from "./firebase-config.js";
 import { findByCode, getPart } from "./admin-parts.js";
+import { stableReader } from "./erp-calc.js";
 import { doc, onSnapshot, setDoc, deleteField } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const LIBRARY = 'https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js';
@@ -57,20 +58,32 @@ export async function stopCamera(boxId) {
   } catch { /* 이미 멈춘 경우 */ }
 }
 
-// 바코드 1개를 읽으면 카메라를 끄고 onCode 호출
+// 같은 바코드가 연속으로 확인되면 카메라를 끄고 onCode 호출
 export async function startCamera(boxId, viewId, onCode) {
   if (scanner) return;
   document.getElementById(boxId).classList.remove('hidden');
   try {
     await loadLibrary();
-    const current = new window.Html5Qrcode(viewId);
+    // 부품 라벨에 거의 없고 일부만 잘못 읽히기 쉬운 형식(ITF, Codabar)은 제외
+    const F = window.Html5QrcodeSupportedFormats;
+    const current = new window.Html5Qrcode(viewId, {
+      formatsToSupport: [F.CODE_128, F.CODE_39, F.CODE_93, F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.QR_CODE, F.DATA_MATRIX],
+      experimentalFeatures: { useBarCodeDetectorIfSupported: true }, // 휴대폰 내장 인식기가 있으면 사용
+      verbose: false,
+    });
     scanner = current;
     let done = false;
+    const isStable = stableReader(3);
     await current.start(
       { facingMode: 'environment' },
-      { fps: 10, qrbox: (w, h) => ({ width: Math.floor(w * 0.9), height: Math.floor(h * 0.5) }) },
+      {
+        fps: 10,
+        // 라벨의 바코드 하나만 들어가도록 세로를 좁게
+        qrbox: (w, h) => ({ width: Math.floor(w * 0.9), height: Math.max(60, Math.floor(h * 0.3)) }),
+        videoConstraints: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } },
+      },
       async (text) => {
-        if (done) return;
+        if (done || !isStable(text.trim())) return;
         done = true;
         await stopCamera(boxId);
         onCode(text.trim());

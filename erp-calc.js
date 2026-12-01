@@ -64,6 +64,17 @@ export function monthSummary(month, settlements, orders) {
   return sum;
 }
 
+// 카메라는 가끔 잘못 읽으므로, 같은 값이 연속으로 times번 나와야 인정
+export function stableReader(times = 3) {
+  let last = '';
+  let count = 0;
+  return (text) => {
+    count = text === last ? count + 1 : 1;
+    last = text;
+    return count >= times;
+  };
+}
+
 export function toCsv(rows) {
   // = + - @ 로 시작하는 글자는 엑셀이 수식으로 실행하므로 앞에 ' 를 붙임 (숫자는 그대로)
   const cell = (v) => {

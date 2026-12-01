@@ -103,7 +103,7 @@ function handleBarcode(code) {
   addItem(part.n);
   linkedBarcode = linked ? code : '';
   const qty = items.find((c) => c.n === part.n).qty;
-  barcodeMessage(`${part.s} 추가했습니다. (수량 ${qty})`, linked ? '잘못 연결됨: 해제' : '');
+  barcodeMessage(`${part.s} 추가했습니다. (수량 ${qty}, 읽은 번호 ${code})`, linked ? '잘못 연결됨: 해제' : '');
 }
 
 // 검색 결과에서 고른 부품. 연결을 기다리는 바코드가 있으면 함께 저장
