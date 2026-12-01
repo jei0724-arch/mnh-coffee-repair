@@ -171,8 +171,8 @@
 
 <script type="module">
   import { db, auth, storage } from "./firebase-config.js";
-  import { statusClass, escapeHtml, safeUrl } from "./utils.js";
-  import { collection, query, orderBy, onSnapshot, doc, updateDoc, addDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { lookupKey, statusClass, escapeHtml, safeUrl } from "./utils.js";
+  import { collection, query, orderBy, onSnapshot, doc, updateDoc, addDoc, deleteDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
   import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import { ref, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
@@ -245,7 +245,30 @@
     onSnapshot(q, (snap) => {
       allRepairs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       renderRepairs();
-    });
+      snap.docChanges()
+        .filter(change => change.type !== 'removed')
+        .forEach(change => syncLookup(change.doc.id, change.doc.data()));
+    }, showLoadError);
+  }
+
+  async function syncLookup(id, r) {
+    try {
+      const key = await lookupKey(r.customerName, r.phone);
+      await setDoc(doc(db, "lookups", key, "items", id), {
+        deviceType: r.deviceType || '',
+        modelName: r.modelName || '',
+        status: r.status || '대기중',
+        createdAt: r.createdAt || serverTimestamp()
+      });
+    } catch (err) {
+      console.warn('조회용 정보 동기화 실패', err);
+    }
+  }
+
+  function showLoadError(err) {
+    console.error(err);
+    emptyMsg.textContent = '내역을 불러올 수 없습니다. Firebase 보안 규칙의 관리자 UID를 확인해 주세요.';
+    emptyMsg.classList.remove('hidden');
   }
 
   function subscribeInquiries() {

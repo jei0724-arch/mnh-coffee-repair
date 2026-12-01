@@ -95,7 +95,7 @@
 
 <script type="module">
   import { db } from "./firebase-config.js";
-  import { statusClass, escapeHtml, formatPhone } from "./utils.js";
+  import { statusClass, escapeHtml, formatPhone, lookupKey } from "./utils.js";
   import { collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const form = document.getElementById('trackForm');
@@ -115,13 +115,25 @@
 
     try {
       const data = Object.fromEntries(new FormData(form).entries());
-      const phones = [...new Set([data.phone, data.phone.replace(/\D/g, ''), formatPhone(data.phone)])];
-      const q = query(collection(db, "repairs"), where("phone", "in", phones));
-      const snap = await getDocs(q);
+      const key = await lookupKey(data.customerName, data.phone);
+      let matches = [];
+      try {
+        const snap = await getDocs(collection(db, "lookups", key, "items"));
+        matches = snap.docs.map(d => d.data());
+      } catch (err) {
+        if (err.code !== 'permission-denied') throw err;
+      }
 
-      const matches = snap.docs
-        .map(d => ({ id: d.id, ...d.data() }))
-        .filter(r => String(r.customerName).trim() === data.customerName.trim());
+      // 새 보안 규칙을 게시하기 전까지만 쓰는 예전 방식 (게시 후에는 거부됨)
+      if (!matches.length) {
+        try {
+          const phones = [...new Set([data.phone, data.phone.replace(/\D/g, ''), formatPhone(data.phone)])];
+          const snap = await getDocs(query(collection(db, "repairs"), where("phone", "in", phones)));
+          matches = snap.docs.map(d => d.data()).filter(r => String(r.customerName).trim() === data.customerName.trim());
+        } catch (err) {
+          if (err.code !== 'permission-denied') throw err;
+        }
+      }
 
       matches.sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
 
@@ -137,7 +149,6 @@
               <span class="text-xs font-medium px-2.5 py-1 rounded ${statusClass(r.status)}">${escapeHtml(r.status || '대기중')}</span>
             </div>
             <h3 class="font-bold mb-1">${escapeHtml(r.deviceType)}${r.modelName ? ' / ' + escapeHtml(r.modelName) : ''}</h3>
-            <p class="text-sm text-gray-500 whitespace-pre-wrap">${escapeHtml(r.description)}</p>
           </div>`;
         }).join('');
       }

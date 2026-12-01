@@ -34,3 +34,10 @@ export function statusClass(status) {
   if (status === '완료') return 'bg-forest text-white';
   return 'bg-taupe text-white';
 }
+
+// 접수 조회용 키: 이름+연락처의 해시. 조회용 문서에는 이름·연락처·증상을 저장하지 않음
+export async function lookupKey(name, phone) {
+  const text = `${String(name ?? '').trim()}|${String(phone ?? '').replace(/\D/g, '')}`;
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}

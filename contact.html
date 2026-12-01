@@ -60,18 +60,18 @@
     <div class="grid md:grid-cols-2 gap-5">
       <div>
         <label class="block text-sm font-bold mb-1.5">이름 <span class="text-red-500">*</span></label>
-        <input type="text" name="name" required placeholder="홍길동"
+        <input type="text" name="name" required maxlength="50" placeholder="홍길동"
           class="w-full border border-gray-200 rounded px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ink">
       </div>
       <div>
         <label class="block text-sm font-bold mb-1.5">연락처 <span class="text-red-500">*</span></label>
-        <input type="tel" name="phone" required placeholder="010-0000-0000" pattern="[0-9\-]+"
+        <input type="tel" name="phone" required maxlength="20" placeholder="010-0000-0000" pattern="[0-9\-]+"
           class="w-full border border-gray-200 rounded px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ink">
       </div>
     </div>
     <div>
       <label class="block text-sm font-bold mb-1.5">문의 내용 <span class="text-red-500">*</span></label>
-      <textarea name="message" required rows="5" placeholder="궁금하신 점을 자유롭게 남겨주세요"
+      <textarea name="message" required maxlength="3000" rows="5" placeholder="궁금하신 점을 자유롭게 남겨주세요"
         class="w-full border border-gray-200 rounded px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ink resize-none"></textarea>
     </div>
 
