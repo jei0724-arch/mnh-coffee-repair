@@ -373,6 +373,11 @@ $('partsSaveBtn').addEventListener('click', saveImport);
 
 // 재고·정산 화면에서 쓰는 부품 찾기
 export const getPart = (n) => partMap.get(n);
+// 품번 또는 SKU가 정확히 같은 부품 (바코드용)
+export function findByCode(code) {
+  const text = String(code).trim().toUpperCase();
+  return (parts || []).find((p) => p.n.toUpperCase() === text || String(p.s).toUpperCase() === text);
+}
 export function searchParts(text, count) {
   const terms = String(text).trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (!terms.length) return [];

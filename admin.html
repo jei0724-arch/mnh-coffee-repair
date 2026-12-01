@@ -336,7 +336,16 @@
 
       <div>
         <p class="text-sm font-bold mb-1.5">사용 부품 <span class="font-normal text-gray-400">(청구 단가 = 소비자가 + 30%, 부가세 별도)</span></p>
-        <input type="search" id="settlePartSearch" placeholder="부품 검색해서 추가" class="w-full border border-gray-200 rounded px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-ink">
+        <div class="flex gap-2">
+          <input type="search" id="settlePartSearch" placeholder="부품 검색 또는 바코드 스캔" autocomplete="off" class="flex-1 min-w-0 border border-gray-200 rounded px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-ink">
+          <button type="button" id="barcodeScanBtn" class="text-sm border border-ink/30 rounded px-3 py-2 whitespace-nowrap">카메라 스캔</button>
+        </div>
+        <div id="cameraBox" class="hidden mt-2 max-w-sm">
+          <div id="cameraView"></div>
+          <button type="button" id="cameraCloseBtn" class="text-sm text-gray-500 py-2">카메라 닫기</button>
+        </div>
+        <p id="barcodeMessage" class="text-xs mt-2 hidden"></p>
+        <button type="button" id="barcodeUndoBtn" class="hidden text-xs text-ink underline mt-1"></button>
         <div id="settlePartResults" class="max-h-60 overflow-auto"></div>
         <div id="settleItemsWrap" class="hidden overflow-x-auto mt-2">
           <table class="card-table w-full text-sm">
@@ -437,6 +446,7 @@
     tab.addEventListener('click', () => {
       document.querySelectorAll('.viewTab').forEach(t => t.classList.remove('active'));
       tab.classList.add('active');
+      if (tab.dataset.view !== 'settle') document.getElementById('cameraCloseBtn').click();
       document.querySelectorAll('.viewTab').forEach(t => {
         document.getElementById(`${t.dataset.view}View`).classList.toggle('hidden', t !== tab);
       });
