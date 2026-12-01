@@ -170,6 +170,7 @@
 
 <script type="module">
   import { db, auth, storage } from "./firebase-config.js";
+  import { escapeHtml, safeUrl } from "./utils.js";
   import { collection, query, orderBy, onSnapshot, doc, updateDoc, addDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
   import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import { ref, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
@@ -271,13 +272,13 @@
     emptyMsg.classList.toggle('hidden', rows.length > 0);
     tableBody.innerHTML = rows.map(r => {
       const date = r.createdAt?.toDate ? r.createdAt.toDate().toLocaleString('ko-KR') : '-';
-      const photos = (r.photoURLs || []).map(url => `<a href="${url}" target="_blank" class="inline-block"><img src="${url}" class="w-8 h-8 rounded object-cover inline-block mr-1"></a>`).join('') || '-';
+      const photos = (Array.isArray(r.photoURLs) ? r.photoURLs : []).map(safeUrl).filter(Boolean).map(url => `<a href="${url}" target="_blank" rel="noopener" class="inline-block"><img src="${url}" class="w-8 h-8 rounded object-cover inline-block mr-1"></a>`).join('') || '-';
       return `<tr>
         <td class="px-4 py-3 whitespace-nowrap text-gray-500 text-xs">${date}</td>
-        <td class="px-4 py-3">${r.customerName}</td>
-        <td class="px-4 py-3 whitespace-nowrap">${r.phone}</td>
-        <td class="px-4 py-3">${r.deviceType}${r.modelName ? ' / ' + r.modelName : ''}</td>
-        <td class="px-4 py-3 max-w-[220px] truncate" title="${r.description}">${r.description}</td>
+        <td class="px-4 py-3">${escapeHtml(r.customerName)}</td>
+        <td class="px-4 py-3 whitespace-nowrap">${escapeHtml(r.phone)}</td>
+        <td class="px-4 py-3">${escapeHtml(r.deviceType)}${r.modelName ? ' / ' + escapeHtml(r.modelName) : ''}</td>
+        <td class="px-4 py-3 max-w-[220px] truncate" title="${escapeHtml(r.description)}">${escapeHtml(r.description)}</td>
         <td class="px-4 py-3">${photos}</td>
         <td class="px-4 py-3">
           <select data-id="${r.id}" class="statusSelect text-xs rounded-full px-2 py-1 border-0 ${statusColor[r.status] || 'bg-gray-100'}">
@@ -302,9 +303,9 @@
       const date = q.createdAt?.toDate ? q.createdAt.toDate().toLocaleString('ko-KR') : '-';
       return `<tr>
         <td class="px-4 py-3 whitespace-nowrap text-gray-500 text-xs">${date}</td>
-        <td class="px-4 py-3">${q.name}</td>
-        <td class="px-4 py-3 whitespace-nowrap">${q.phone}</td>
-        <td class="px-4 py-3 max-w-[320px]">${q.message}</td>
+        <td class="px-4 py-3">${escapeHtml(q.name)}</td>
+        <td class="px-4 py-3 whitespace-nowrap">${escapeHtml(q.phone)}</td>
+        <td class="px-4 py-3 max-w-[320px]">${escapeHtml(q.message)}</td>
       </tr>`;
     }).join('');
   }
@@ -355,12 +356,12 @@
     caseList.innerHTML = allCases.map(c => `
       <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden">
         <div class="grid grid-cols-2">
-          ${c.beforeURL ? `<img src="${c.beforeURL}" class="w-full h-28 object-cover">` : `<div class="w-full h-28 bg-gray-100 flex items-center justify-center text-xs text-gray-400">고장 전</div>`}
-          ${c.afterURL ? `<img src="${c.afterURL}" class="w-full h-28 object-cover">` : `<div class="w-full h-28 bg-gray-100 flex items-center justify-center text-xs text-gray-400">수리 후</div>`}
+          ${c.beforeURL ? `<img src="${safeUrl(c.beforeURL)}" class="w-full h-28 object-cover">` : `<div class="w-full h-28 bg-gray-100 flex items-center justify-center text-xs text-gray-400">고장 전</div>`}
+          ${c.afterURL ? `<img src="${safeUrl(c.afterURL)}" class="w-full h-28 object-cover">` : `<div class="w-full h-28 bg-gray-100 flex items-center justify-center text-xs text-gray-400">수리 후</div>`}
         </div>
         <div class="p-4">
-          <span class="text-xs text-gray-400">${categoryLabel[c.category] || c.category}</span>
-          <h3 class="font-bold text-sm mt-1">${c.title}</h3>
+          <span class="text-xs text-gray-400">${escapeHtml(categoryLabel[c.category] || c.category)}</span>
+          <h3 class="font-bold text-sm mt-1">${escapeHtml(c.title)}</h3>
           <div class="flex gap-3 mt-3">
             <button data-id="${c.id}" class="editCaseBtn text-xs text-[#1b3d37] hover:underline">수정</button>
             <button data-id="${c.id}" class="deleteCaseBtn text-xs text-red-500 hover:underline">삭제</button>

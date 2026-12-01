@@ -50,7 +50,7 @@
   });
 </script>
 
-<main class="max-w-2xl mx-auto px-5 py-14">
+<main class="max-w-2xl mx-auto px-5 pt-14 pb-28 md:pb-14">
   <div id="loading" class="text-center text-gray-400 text-sm">불러오는 중...</div>
 
   <div id="content" class="hidden">
@@ -104,6 +104,7 @@
 
 <script type="module">
   import { db } from "./firebase-config.js";
+  import { safeUrl } from "./utils.js";
   import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const params = new URLSearchParams(window.location.search);
@@ -132,10 +133,10 @@
       if (d.photoURLs && d.photoURLs.length) {
         document.getElementById('photoBlock').classList.remove('hidden');
         const photosEl = document.getElementById('photos');
-        d.photoURLs.forEach(url => {
+        d.photoURLs.filter(safeUrl).forEach(url => {
           const a = document.createElement('a');
           a.href = url; a.target = '_blank';
-          a.innerHTML = `<img src="${url}" class="w-20 h-20 object-cover rounded-lg border border-gray-200">`;
+          a.innerHTML = `<img src="${safeUrl(url)}" class="w-20 h-20 object-cover rounded-lg border border-gray-200">`;
           photosEl.appendChild(a);
         });
       }
@@ -144,7 +145,7 @@
       console.error(err);
       loading.classList.add('hidden');
       notFound.classList.remove('hidden');
-      notFound.textContent = '오류가 발생했습니다: ' + err.message;
+      notFound.textContent = '내역을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.';
     }
   }
   load();

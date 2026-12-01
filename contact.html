@@ -84,10 +84,11 @@
   </form>
 </main>
 
-<footer class="text-center text-xs text-gray-400 pb-10">© 2026 M&H Coffee Repair. All rights reserved. · <a href="https://blog.naver.com/mnh2311" target="_blank" rel="noopener" class="hover:text-gray-500">블로그</a> · <a href="admin.html" class="hover:text-gray-500">관리자</a></footer>
+<footer class="text-center text-xs text-gray-400 pb-28 md:pb-10">© 2026 M&H Coffee Repair. All rights reserved. · <a href="https://blog.naver.com/mnh2311" target="_blank" rel="noopener" class="hover:text-gray-500">블로그</a> · <a href="admin.html" class="hover:text-gray-500">관리자</a></footer>
 
 <script type="module">
   import { db } from "./firebase-config.js";
+  import { formatPhone, notify } from "./utils.js";
   import { collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const form = document.getElementById('contactForm');
@@ -107,15 +108,16 @@
       const data = Object.fromEntries(new FormData(form).entries());
       await addDoc(collection(db, "inquiries"), {
         name: data.name,
-        phone: data.phone,
+        phone: formatPhone(data.phone),
         message: data.message,
         createdAt: serverTimestamp()
       });
+      notify('inquiry');
       form.reset();
       formSuccess.classList.remove('hidden');
     } catch (err) {
       console.error(err);
-      formError.textContent = '전송 중 오류가 발생했습니다. (' + err.message + ')';
+      formError.textContent = '전송 중 오류가 발생했습니다. 잠시 후 다시 시도하시거나 010-9996-6388로 연락해 주세요.';
       formError.classList.remove('hidden');
     } finally {
       submitBtn.disabled = false;
