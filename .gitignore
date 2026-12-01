@@ -1,2 +1,4 @@
 node_modules/
 .vercel/
+# 매입가 등 공개하면 안 되는 자료
+private/

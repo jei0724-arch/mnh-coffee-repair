@@ -18,6 +18,7 @@
     .card-table tr { padding: 8px 0; }
     .card-table td { display: flex; gap: 12px; max-width: none; padding-top: 4px; padding-bottom: 4px; white-space: normal; }
     .card-table td::before { content: attr(data-label); flex: 0 0 4.5rem; font-size: 12px; color: #9ca3af; }
+    .card-table td[data-label=""]::before { display: none; }
     .card-table td.full-text { display: block; white-space: pre-wrap; }
     .card-table td.full-text::before { display: block; }
   }
@@ -65,6 +66,7 @@
     <button data-view="repairs" class="viewTab tab active text-sm font-medium px-4 py-2 rounded bg-white border border-gray-200">접수 리스트</button>
     <button data-view="inquiries" class="viewTab tab text-sm font-medium px-4 py-2 rounded bg-white border border-gray-200">문의 리스트</button>
     <button data-view="cases" class="viewTab tab text-sm font-medium px-4 py-2 rounded bg-white border border-gray-200">수리 사례 관리</button>
+    <button data-view="parts" class="viewTab tab text-sm font-medium px-4 py-2 rounded bg-white border border-gray-200">부품 발주</button>
   </div>
 
   <!-- 접수 리스트 -->
@@ -178,11 +180,88 @@
     <div id="caseList" class="grid md:grid-cols-3 gap-5"></div>
     <p id="caseEmptyMsg" class="text-center text-gray-400 text-sm py-10 hidden">등록된 사례가 없습니다.</p>
   </section>
+
+  <!-- 부품 발주 (동작: admin-parts.js) -->
+  <section id="partsView" class="hidden">
+    <h1 class="text-lg font-bold mb-2">부품 발주</h1>
+    <p id="partsInfo" class="text-xs text-gray-500 mb-4"></p>
+
+    <details id="importPanel" class="bg-white rounded shadow-sm border border-gray-100 p-4 mb-6">
+      <summary class="text-sm font-bold cursor-pointer">단가표 · 재고표 업데이트</summary>
+      <p class="text-xs text-gray-500 mt-3">엑셀에서 행을 복사해 붙여넣거나 텍스트 파일(.txt, .tsv)을 선택하세요. 두 표를 함께 넣어도 됩니다.<br>
+        단가표는 넣은 부품만 갱신합니다. 재고표는 전체를 넣어야 합니다(빠진 부품의 재고는 비워집니다). 재고는 Posted quantity 열을 씁니다.</p>
+      <input type="file" id="importFile" accept=".txt,.tsv,text/plain" class="block w-full text-sm mt-3">
+      <textarea id="importText" rows="5" placeholder="여기에 붙여넣기" class="w-full border border-gray-200 rounded px-3.5 py-2.5 text-xs mt-3 focus:outline-none focus:ring-2 focus:ring-ink"></textarea>
+      <div class="flex gap-2 mt-2">
+        <button type="button" id="importPreviewBtn" class="text-sm border border-ink/30 rounded px-4 py-2">내용 확인</button>
+        <button type="button" id="partsSaveBtn" disabled class="text-sm bg-ink text-white rounded px-4 py-2 disabled:opacity-40">저장</button>
+      </div>
+      <p id="importMessage" class="text-xs mt-2 hidden"></p>
+    </details>
+
+    <input type="search" id="partSearch" placeholder="부품 검색 (예: BES876 tank)" class="w-full border border-gray-200 rounded px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-ink">
+    <p id="partResultInfo" class="text-xs text-gray-500 mt-2 mb-2"></p>
+    <div id="partResultWrap" class="bg-white rounded shadow-sm border border-gray-100 overflow-auto max-h-[60vh] hidden">
+      <table class="card-table w-full text-sm md:min-w-[760px]">
+        <thead class="bg-gray-50 text-gray-500 text-xs">
+          <tr>
+            <th class="text-left px-4 py-3">SKU / 품번</th>
+            <th class="text-left px-4 py-3">부품명</th>
+            <th class="text-right px-4 py-3">재고</th>
+            <th class="text-right px-4 py-3">매입가</th>
+            <th class="text-right px-4 py-3">소비자가</th>
+            <th class="text-left px-4 py-3"></th>
+          </tr>
+        </thead>
+        <tbody id="partResults" class="divide-y divide-gray-100"></tbody>
+      </table>
+    </div>
+
+    <div id="cartSection" class="mt-8">
+      <h2 class="text-lg font-bold mb-3">발주 목록 · 단가 계산</h2>
+      <p id="cartEmpty" class="text-gray-400 text-sm py-6 text-center bg-white rounded border border-gray-100">검색한 부품의 [담기]를 누르면 여기에 추가됩니다.</p>
+      <div id="cartWrap" class="hidden">
+        <div class="bg-white rounded shadow-sm border border-gray-100 overflow-x-auto">
+          <table class="card-table w-full text-sm md:min-w-[760px]">
+            <thead class="bg-gray-50 text-gray-500 text-xs">
+              <tr>
+                <th class="text-left px-4 py-3">SKU / 품번</th>
+                <th class="text-left px-4 py-3">부품명</th>
+                <th class="text-left px-4 py-3">수량</th>
+                <th class="text-right px-4 py-3">매입 금액</th>
+                <th class="text-right px-4 py-3">소비자 금액</th>
+                <th class="text-left px-4 py-3"></th>
+              </tr>
+            </thead>
+            <tbody id="cartRows" class="divide-y divide-gray-100"></tbody>
+          </table>
+        </div>
+        <div class="bg-white rounded shadow-sm border border-gray-100 p-4 mt-3">
+          <label class="flex items-center gap-2 text-sm mb-3"><input type="checkbox" id="vatCheck"> 합계에 부가세 10% 더하기</label>
+          <div id="cartTotals" class="grid sm:grid-cols-3 gap-3"></div>
+          <p id="cartNoPrice" class="text-xs text-red-500 mt-2"></p>
+          <textarea id="orderMemo" rows="2" maxlength="500" placeholder="발주 메모 (선택)" class="w-full border border-gray-200 rounded px-3.5 py-2.5 text-sm mt-3 focus:outline-none focus:ring-2 focus:ring-ink"></textarea>
+          <div class="flex flex-wrap gap-2 mt-3">
+            <button type="button" id="orderSaveBtn" class="text-sm bg-ink text-white font-semibold rounded px-4 py-2 disabled:opacity-40">발주 저장</button>
+            <button type="button" id="orderCopyBtn" class="text-sm border border-ink/30 rounded px-4 py-2">발주 내용 복사</button>
+            <button type="button" id="orderCsvBtn" class="text-sm border border-ink/30 rounded px-4 py-2">엑셀(CSV) 받기</button>
+            <button type="button" id="cartClearBtn" class="text-sm text-gray-500 px-2 py-2">비우기</button>
+          </div>
+        </div>
+      </div>
+      <p id="cartMessage" class="text-xs mt-2 hidden"></p>
+    </div>
+
+    <h2 class="text-lg font-bold mt-8 mb-3">발주 내역</h2>
+    <div id="orderList" class="space-y-3"></div>
+    <p id="orderEmpty" class="text-center text-gray-400 text-sm py-10">저장한 발주가 없습니다.</p>
+  </section>
 </main>
 
 <script type="module">
   import { db, auth, storage } from "./firebase-config.js";
   import { lookupKey, statusClass, escapeHtml, safeUrl } from "./utils.js";
+  import { startParts, stopParts } from "./admin-parts.js";
   import { collection, query, orderBy, onSnapshot, doc, updateDoc, addDoc, deleteDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
   import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import { ref, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
@@ -220,6 +299,7 @@
       document.getElementById('repairsView').classList.toggle('hidden', tab.dataset.view !== 'repairs');
       document.getElementById('inquiriesView').classList.toggle('hidden', tab.dataset.view !== 'inquiries');
       document.getElementById('casesView').classList.toggle('hidden', tab.dataset.view !== 'cases');
+      document.getElementById('partsView').classList.toggle('hidden', tab.dataset.view !== 'parts');
     });
   });
 
@@ -244,10 +324,12 @@
       subscribeRepairs();
       subscribeInquiries();
       subscribeCases();
+      startParts();
     } else {
       loginView.classList.remove('hidden');
       dashboardView.classList.add('hidden');
       logoutBtn.classList.add('hidden');
+      stopParts();
     }
   });
 
