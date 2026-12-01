@@ -1,0 +1,17 @@
+/* 공통 디자인: 블랙 + 코퍼 + 아이보리
+   Tailwind CDN 스타일이 나중에 삽입되므로 선택자 우선순위를 한 단계 높여 둠 */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700;900&display=swap');
+
+html body { font-family: "Noto Sans KR", -apple-system, "Malgun Gothic", sans-serif; background: #f6f4f1; color: #1c1a18; word-break: keep-all; }
+body h1, body h2, body .serif { font-family: "Noto Serif KR", serif; letter-spacing: -0.02em; }
+
+body header { border-bottom: 1px solid rgba(176, 141, 87, 0.45); }
+.brand-mark { font-family: "Noto Serif KR", serif; font-weight: 900; font-size: 13px; letter-spacing: 0.02em; color: #d2ae78; border: 1px solid #b08d57; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; }
+
+body .rounded-2xl { border-radius: 6px; }
+body a.rounded-full:not(.fixed), body button.rounded-full { border-radius: 3px; }
+
+.btn-copper { background: #b08d57; color: #141210; }
+.btn-copper:hover { background: #c6a26a; }
+.eyebrow { color: #96743f; font-size: 12px; font-weight: 700; letter-spacing: 0.24em; }
+.tab.active { background: #141210; color: #fff; }

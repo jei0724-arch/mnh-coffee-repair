@@ -7,43 +7,39 @@
 <link rel="canonical" href="https://mnh-coffee-repair.vercel.app/contact.html">
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
-  body { font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif; background:#f7f4ee; color:#1f2937; }
-  .spinner { border: 3px solid #e5e7eb; border-top-color: #1b3d37; border-radius: 50%; width: 20px; height: 20px; animation: spin 0.8s linear infinite; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif; background:#f6f4f1; color:#1f2937; }
+  .spinner { border: 3px solid #e5e7eb; border-top-color: #141210; border-radius: 50%; width: 20px; height: 20px; animation: spin 0.8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 </style>
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
 
-<header class="bg-[#1b3d37] text-white sticky top-0 z-20">
+<header class="bg-[#141210] text-white sticky top-0 z-20">
   <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
     <a href="index.html" class="flex items-center gap-2.5">
-      <img src="logo.jpg" alt="M&H 커피머신 수리 로고" class="w-9 h-9 rounded-lg object-cover">
+      <span class="brand-mark">M&amp;H</span>
       <span class="leading-tight">
         <span class="block font-bold">엠엔에이치</span>
         <span class="block text-[11px] text-white/60">커피 머신 전문 수리</span>
       </span>
     </a>
     <nav class="hidden md:flex items-center gap-8 text-sm text-white/80">
-      <a href="index.html" class="hover:text-white">홈</a>
       <a href="gallery.html" class="hover:text-white">수리 사례</a>
-      <a href="request.html" class="hover:text-white">수리 접수</a>
       <a href="track.html" class="hover:text-white">접수 조회</a>
       <a href="contact.html" class="text-white font-medium">문의하기</a>
     </nav>
     <div class="flex items-center gap-3">
-      <a href="request.html" class="hidden sm:inline-block bg-white text-[#1b3d37] text-sm font-semibold px-5 py-2.5 rounded-full hover:bg-gray-100">수리 접수하기</a>
+      <a href="request.html" class="btn-copper text-sm font-bold px-4 py-2.5 rounded-full">수리 접수하기</a>
       <button id="mobileMenuBtn" class="md:hidden text-white" aria-label="메뉴 열기">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
     </div>
   </div>
-  <div id="mobileMenu" class="hidden md:hidden bg-[#16302b] px-6 py-4 space-y-1 text-sm">
-    <a href="index.html" class="block py-2 text-white/80">홈</a>
+  <div id="mobileMenu" class="hidden md:hidden bg-[#2b2723] px-6 py-4 space-y-1 text-sm">
     <a href="gallery.html" class="block py-2 text-white/80">수리 사례</a>
-    <a href="request.html" class="block py-2 text-white/80">수리 접수</a>
     <a href="track.html" class="block py-2 text-white/80">접수 조회</a>
     <a href="contact.html" class="block py-2 text-white font-medium">문의하기</a>
-    <a href="https://blog.naver.com/mnh2311" target="_blank" rel="noopener" class="block py-2 text-white/80">블로그</a>
   </div>
 </header>
 <script>
@@ -61,26 +57,26 @@
       <div>
         <label class="block text-sm font-bold mb-1.5">이름 <span class="text-red-500">*</span></label>
         <input type="text" name="name" required placeholder="홍길동"
-          class="w-full border border-gray-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1b3d37]">
+          class="w-full border border-gray-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#141210]">
       </div>
       <div>
         <label class="block text-sm font-bold mb-1.5">연락처 <span class="text-red-500">*</span></label>
         <input type="tel" name="phone" required placeholder="010-0000-0000" pattern="[0-9\-]+"
-          class="w-full border border-gray-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1b3d37]">
+          class="w-full border border-gray-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#141210]">
       </div>
     </div>
     <div>
       <label class="block text-sm font-bold mb-1.5">문의 내용 <span class="text-red-500">*</span></label>
       <textarea name="message" required rows="5" placeholder="궁금하신 점을 자유롭게 남겨주세요"
-        class="w-full border border-gray-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1b3d37] resize-none"></textarea>
+        class="w-full border border-gray-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#141210] resize-none"></textarea>
     </div>
 
     <button type="submit" id="submitBtn"
-      class="w-full bg-[#1b3d37] hover:bg-[#16302b] text-white font-semibold py-3.5 rounded-full text-sm transition flex items-center justify-center gap-2">
+      class="w-full bg-[#141210] hover:bg-[#2b2723] text-white font-semibold py-3.5 rounded-full text-sm transition flex items-center justify-center gap-2">
       <span id="submitText">문의 보내기</span>
     </button>
     <p id="formError" class="text-red-500 text-sm text-center hidden"></p>
-    <p id="formSuccess" class="text-[#1b3d37] text-sm text-center hidden">문의가 접수되었습니다. 빠르게 답변드릴게요.</p>
+    <p id="formSuccess" class="text-[#141210] text-sm text-center hidden">문의가 접수되었습니다. 빠르게 답변드릴게요.</p>
   </form>
 </main>
 

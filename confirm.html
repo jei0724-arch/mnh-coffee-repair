@@ -9,39 +9,35 @@
 <style>
   body { font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif; }
 </style>
+<link rel="stylesheet" href="theme.css">
 </head>
-<body class="bg-[#f7f4ee] text-gray-800">
+<body class="bg-[#f6f4f1] text-gray-800">
 
-<header class="bg-[#1b3d37] text-white sticky top-0 z-20">
+<header class="bg-[#141210] text-white sticky top-0 z-20">
   <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
     <a href="index.html" class="flex items-center gap-2.5">
-      <img src="logo.jpg" alt="M&H 커피머신 수리 로고" class="w-9 h-9 rounded-lg object-cover">
+      <span class="brand-mark">M&amp;H</span>
       <span class="leading-tight">
         <span class="block font-bold">엠엔에이치</span>
         <span class="block text-[11px] text-white/60">커피 머신 전문 수리</span>
       </span>
     </a>
     <nav class="hidden md:flex items-center gap-8 text-sm text-white/80">
-      <a href="index.html" class="hover:text-white">홈</a>
       <a href="gallery.html" class="hover:text-white">수리 사례</a>
-      <a href="request.html" class="hover:text-white">수리 접수</a>
       <a href="track.html" class="hover:text-white">접수 조회</a>
       <a href="contact.html" class="hover:text-white">문의하기</a>
     </nav>
     <div class="flex items-center gap-3">
-      <a href="request.html" class="hidden sm:inline-block bg-white text-[#1b3d37] text-sm font-semibold px-5 py-2.5 rounded-full hover:bg-gray-100">수리 접수하기</a>
+      <a href="request.html" class="btn-copper text-sm font-bold px-4 py-2.5 rounded-full">수리 접수하기</a>
       <button id="mobileMenuBtn" class="md:hidden text-white" aria-label="메뉴 열기">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
     </div>
   </div>
-  <div id="mobileMenu" class="hidden md:hidden bg-[#16302b] px-6 py-4 space-y-1 text-sm">
-    <a href="index.html" class="block py-2 text-white/80">홈</a>
+  <div id="mobileMenu" class="hidden md:hidden bg-[#2b2723] px-6 py-4 space-y-1 text-sm">
     <a href="gallery.html" class="block py-2 text-white/80">수리 사례</a>
-    <a href="request.html" class="block py-2 text-white/80">수리 접수</a>
     <a href="track.html" class="block py-2 text-white/80">접수 조회</a>
     <a href="contact.html" class="block py-2 text-white/80">문의하기</a>
-    <a href="https://blog.naver.com/mnh2311" target="_blank" rel="noopener" class="block py-2 text-white/80">블로그</a>
   </div>
 </header>
 <script>
@@ -55,7 +51,7 @@
 
   <div id="content" class="hidden">
     <div class="text-center mb-8">
-      <div class="w-14 h-14 bg-[#eef3f1] text-[#1b3d37] rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">✓</div>
+      <div class="w-14 h-14 bg-[#f3ece2] text-[#141210] rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">✓</div>
       <h1 class="text-xl font-bold">접수가 완료되었습니다</h1>
       <p class="text-gray-500 text-sm mt-1">담당 엔지니어가 확인 후 순차적으로 연락드릴 예정입니다.</p>
     </div>
@@ -63,7 +59,7 @@
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
       <div class="flex justify-between items-center pb-4 border-b border-gray-100">
         <span class="text-sm text-gray-400">접수 번호</span>
-        <span id="docId" class="font-mono text-sm font-semibold text-[#1b3d37]"></span>
+        <span id="docId" class="font-mono text-sm font-semibold text-[#141210]"></span>
       </div>
       <div class="grid grid-cols-3 gap-2 text-sm">
         <span class="text-gray-400">신청자</span>
@@ -95,7 +91,7 @@
       </div>
     </div>
 
-    <a href="track.html" class="block text-center mt-8 text-sm text-[#1b3d37] hover:underline">나중에 접수 조회 페이지에서 확인하기</a>
+    <a href="track.html" class="block text-center mt-8 text-sm text-[#141210] hover:underline">나중에 접수 조회 페이지에서 확인하기</a>
     <a href="index.html" class="block text-center mt-3 text-sm text-gray-400 hover:underline">메인으로 돌아가기</a>
   </div>
 

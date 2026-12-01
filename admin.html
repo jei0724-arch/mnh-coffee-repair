@@ -8,17 +8,17 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
   body { font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif; }
-  .tab.active { background:#1b3d37; color:#fff; }
   .spinner { border: 3px solid #e5e7eb; border-top-color: #fff; border-radius: 50%; width: 16px; height: 16px; display:inline-block; animation: spin 0.8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 </style>
+<link rel="stylesheet" href="theme.css">
 </head>
-<body class="bg-[#f7f4ee] text-gray-800">
+<body class="bg-[#f6f4f1] text-gray-800">
 
-<header class="bg-[#1b3d37] text-white">
+<header class="bg-[#141210] text-white">
   <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
     <a href="index.html" class="flex items-center gap-2.5">
-      <img src="logo.jpg" alt="M&H 커피머신 수리 로고" class="w-9 h-9 rounded-lg object-cover">
+      <span class="brand-mark">M&amp;H</span>
       <span class="leading-tight">
         <span class="block font-bold">엠엔에이치 관리자</span>
         <span class="block text-[11px] text-white/60">커피 머신 전문 수리</span>
@@ -34,10 +34,10 @@
     <h1 class="text-lg font-bold mb-6 text-center">관리자 로그인</h1>
     <form id="loginForm" class="space-y-3">
       <input type="email" id="email" required placeholder="이메일"
-        class="w-full border border-gray-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1b3d37]">
+        class="w-full border border-gray-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#141210]">
       <input type="password" id="password" required placeholder="비밀번호"
-        class="w-full border border-gray-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1b3d37]">
-      <button type="submit" class="w-full bg-[#1b3d37] hover:bg-[#16302b] text-white font-semibold py-2.5 rounded-full text-sm">로그인</button>
+        class="w-full border border-gray-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#141210]">
+      <button type="submit" class="w-full bg-[#141210] hover:bg-[#2b2723] text-white font-semibold py-2.5 rounded-full text-sm">로그인</button>
       <p id="loginError" class="text-red-500 text-xs text-center hidden"></p>
     </form>
     <p class="text-xs text-gray-400 mt-4 text-center">
@@ -116,11 +116,11 @@
         <div>
           <label class="block text-sm font-bold mb-1.5">제목 <span class="text-red-500">*</span></label>
           <input type="text" name="title" required placeholder="예: 펌프 소음 및 압력 저하 수리"
-            class="w-full border border-gray-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1b3d37]">
+            class="w-full border border-gray-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#141210]">
         </div>
         <div>
           <label class="block text-sm font-bold mb-1.5">카테고리 <span class="text-red-500">*</span></label>
-          <select name="category" required class="w-full border border-gray-200 rounded-lg px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1b3d37]">
+          <select name="category" required class="w-full border border-gray-200 rounded-lg px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#141210]">
             <option value="home">가정용 전자동 머신</option>
             <option value="commercial">상업용 그룹헤드 머신</option>
             <option value="capsule">캡슐 커피머신</option>
@@ -131,12 +131,12 @@
       <div>
         <div class="flex items-center justify-between mb-1.5">
           <label class="block text-sm font-bold">수리 내용 <span class="text-red-500">*</span></label>
-          <button type="button" id="aiGenerateBtn" class="text-xs font-semibold text-[#1b3d37] border border-[#1b3d37]/30 rounded-full px-3 py-1 hover:bg-[#eef3f1] disabled:opacity-40 disabled:cursor-not-allowed">
+          <button type="button" id="aiGenerateBtn" class="text-xs font-semibold text-[#141210] border border-[#141210]/30 rounded-full px-3 py-1 hover:bg-[#f3ece2] disabled:opacity-40 disabled:cursor-not-allowed">
             <span id="aiGenerateText">✨ AI로 자동 작성</span>
           </button>
         </div>
         <textarea name="description" required rows="4" placeholder="증상과 수리 내용을 적어주세요"
-          class="w-full border border-gray-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1b3d37] resize-none"></textarea>
+          class="w-full border border-gray-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#141210] resize-none"></textarea>
         <p id="aiError" class="text-red-500 text-xs mt-1 hidden"></p>
       </div>
 
@@ -144,17 +144,17 @@
         <div>
           <label class="block text-sm font-bold mb-1.5">고장 전 사진 <span class="text-gray-400 font-normal">(수정 시 비워두면 기존 사진 유지)</span></label>
           <input type="file" name="beforePhoto" accept="image/*"
-            class="w-full text-sm border border-dashed border-gray-300 rounded-lg px-3.5 py-2.5 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:bg-[#eef3f1] file:text-[#1b3d37] file:text-sm">
+            class="w-full text-sm border border-dashed border-gray-300 rounded-lg px-3.5 py-2.5 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:bg-[#f3ece2] file:text-[#141210] file:text-sm">
         </div>
         <div>
           <label class="block text-sm font-bold mb-1.5">수리 후 사진 <span class="text-gray-400 font-normal">(수정 시 비워두면 기존 사진 유지)</span></label>
           <input type="file" name="afterPhoto" accept="image/*"
-            class="w-full text-sm border border-dashed border-gray-300 rounded-lg px-3.5 py-2.5 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:bg-[#eef3f1] file:text-[#1b3d37] file:text-sm">
+            class="w-full text-sm border border-dashed border-gray-300 rounded-lg px-3.5 py-2.5 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:bg-[#f3ece2] file:text-[#141210] file:text-sm">
         </div>
       </div>
 
       <div class="flex items-center gap-3">
-        <button type="submit" id="caseSubmitBtn" class="bg-[#1b3d37] hover:bg-[#16302b] text-white font-semibold px-6 py-3 rounded-full text-sm">
+        <button type="submit" id="caseSubmitBtn" class="bg-[#141210] hover:bg-[#2b2723] text-white font-semibold px-6 py-3 rounded-full text-sm">
           <span id="caseSubmitText">사례 등록</span>
         </button>
         <button type="button" id="caseCancelBtn" class="hidden text-sm text-gray-500 hover:text-gray-700">취소</button>
@@ -255,7 +255,7 @@
     });
   }
 
-  const statusColor = { '대기중': 'bg-yellow-100 text-yellow-700', '처리중': 'bg-blue-100 text-blue-700', '완료': 'bg-[#eef3f1] text-[#1b3d37]' };
+  const statusColor = { '대기중': 'bg-yellow-100 text-yellow-700', '처리중': 'bg-blue-100 text-blue-700', '완료': 'bg-[#f3ece2] text-[#141210]' };
 
   function renderRepairs() {
     const filter = statusFilter.value;
@@ -363,7 +363,7 @@
           <span class="text-xs text-gray-400">${escapeHtml(categoryLabel[c.category] || c.category)}</span>
           <h3 class="font-bold text-sm mt-1">${escapeHtml(c.title)}</h3>
           <div class="flex gap-3 mt-3">
-            <button data-id="${c.id}" class="editCaseBtn text-xs text-[#1b3d37] hover:underline">수정</button>
+            <button data-id="${c.id}" class="editCaseBtn text-xs text-[#141210] hover:underline">수정</button>
             <button data-id="${c.id}" class="deleteCaseBtn text-xs text-red-500 hover:underline">삭제</button>
           </div>
         </div>
