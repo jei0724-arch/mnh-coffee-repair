@@ -572,7 +572,7 @@
             <option ${r.status === '완료' ? 'selected' : ''}>완료</option>
           </select>
         </td>
-        <td data-label="삭제" class="px-4 py-3"><button data-id="${r.id}" class="deleteRepairBtn text-xs text-red-500 hover:underline">삭제</button></td>
+        <td data-label="삭제" class="px-4 py-3 md:pl-10 md:border-l md:border-gray-100"><button data-id="${r.id}" class="deleteRepairBtn text-xs text-red-500 border border-red-200 rounded px-2 py-1 hover:bg-red-50">삭제</button></td>
       </tr>`;
     }).join('');
 
@@ -617,7 +617,7 @@
         <td data-label="이름" class="px-4 py-3">${escapeHtml(q.name)}</td>
         <td data-label="연락처" class="px-4 py-3 whitespace-nowrap">${escapeHtml(q.phone)}</td>
         <td data-label="문의 내용" class="px-4 py-3 md:min-w-[320px] full-text">${escapeHtml(q.message)}</td>
-        <td data-label="삭제" class="px-4 py-3"><button data-id="${q.id}" class="deleteInquiryBtn text-xs text-red-500 hover:underline">삭제</button></td>
+        <td data-label="삭제" class="px-4 py-3 md:pl-10 md:border-l md:border-gray-100"><button data-id="${q.id}" class="deleteInquiryBtn text-xs text-red-500 border border-red-200 rounded px-2 py-1 hover:bg-red-50">삭제</button></td>
       </tr>`;
     }).join('');
 
