@@ -21,6 +21,9 @@
     .card-table td[data-label=""]::before { display: none; }
     .card-table td.full-text { display: block; white-space: pre-wrap; }
     .card-table td.full-text::before { display: block; }
+    /* 삭제 X 버튼: 카드 오른쪽 상단 */
+    .card-table td.del-cell { position: absolute; top: 6px; right: 6px; width: auto; padding: 0; display: block; }
+    .card-table td.del-cell::before { display: none; }
   }
   /* 견적서·거래명세서는 인쇄할 때만 보임 */
   #printArea { display: none; }
@@ -108,7 +111,7 @@
             <th class="text-left px-4 py-3">내용</th>
             <th class="text-left px-4 py-3">사진</th>
             <th class="text-left px-4 py-3">상태</th>
-            <th class="text-left px-4 py-3">삭제</th>
+            <th class="text-left px-4 py-3"><span class="sr-only">삭제</span></th>
           </tr>
         </thead>
         <tbody id="tableBody" class="divide-y divide-gray-100"></tbody>
@@ -128,7 +131,7 @@
             <th class="text-left px-4 py-3">이름</th>
             <th class="text-left px-4 py-3">연락처</th>
             <th class="text-left px-4 py-3">문의 내용</th>
-            <th class="text-left px-4 py-3">삭제</th>
+            <th class="text-left px-4 py-3"><span class="sr-only">삭제</span></th>
           </tr>
         </thead>
         <tbody id="inquiryTableBody" class="divide-y divide-gray-100"></tbody>
@@ -558,7 +561,7 @@
     tableBody.innerHTML = rows.map(r => {
       const date = r.createdAt?.toDate ? r.createdAt.toDate().toLocaleString('ko-KR') : '-';
       const photos = (Array.isArray(r.photoURLs) ? r.photoURLs : []).map(safeUrl).filter(Boolean).map(url => `<a href="${url}" target="_blank" rel="noopener" class="inline-block"><img src="${url}" class="w-8 h-8 rounded object-cover inline-block mr-1"></a>`).join('') || '-';
-      return `<tr>
+      return `<tr class="relative">
         <td data-label="접수일시" class="px-4 py-3 whitespace-nowrap text-gray-500 text-xs">${date}</td>
         <td data-label="이름" class="px-4 py-3">${escapeHtml(r.customerName)}</td>
         <td data-label="연락처" class="px-4 py-3 whitespace-nowrap">${escapeHtml(r.phone)}</td>
@@ -572,7 +575,7 @@
             <option ${r.status === '완료' ? 'selected' : ''}>완료</option>
           </select>
         </td>
-        <td data-label="삭제" class="px-4 py-3 md:pl-10 md:border-l md:border-gray-100"><button data-id="${r.id}" class="deleteRepairBtn text-xs text-red-500 border border-red-200 rounded px-2 py-1 hover:bg-red-50">삭제</button></td>
+        <td data-label="삭제" class="del-cell px-4 py-3 md:pl-10 md:border-l md:border-gray-100"><button data-id="${r.id}" class="deleteRepairBtn w-7 h-7 inline-flex items-center justify-center rounded-full text-gray-400 hover:text-red-500 hover:bg-red-50" aria-label="삭제" title="삭제"><svg viewBox="0 0 20 20" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button></td>
       </tr>`;
     }).join('');
 
@@ -612,12 +615,12 @@
     inquiryEmptyMsg.classList.toggle('hidden', allInquiries.length > 0);
     inquiryTableBody.innerHTML = allInquiries.map(q => {
       const date = q.createdAt?.toDate ? q.createdAt.toDate().toLocaleString('ko-KR') : '-';
-      return `<tr>
+      return `<tr class="relative">
         <td data-label="문의일시" class="px-4 py-3 whitespace-nowrap text-gray-500 text-xs">${date}</td>
         <td data-label="이름" class="px-4 py-3">${escapeHtml(q.name)}</td>
         <td data-label="연락처" class="px-4 py-3 whitespace-nowrap">${escapeHtml(q.phone)}</td>
         <td data-label="문의 내용" class="px-4 py-3 md:min-w-[320px] full-text">${escapeHtml(q.message)}</td>
-        <td data-label="삭제" class="px-4 py-3 md:pl-10 md:border-l md:border-gray-100"><button data-id="${q.id}" class="deleteInquiryBtn text-xs text-red-500 border border-red-200 rounded px-2 py-1 hover:bg-red-50">삭제</button></td>
+        <td data-label="삭제" class="del-cell px-4 py-3 md:pl-10 md:border-l md:border-gray-100"><button data-id="${q.id}" class="deleteInquiryBtn w-7 h-7 inline-flex items-center justify-center rounded-full text-gray-400 hover:text-red-500 hover:bg-red-50" aria-label="삭제" title="삭제"><svg viewBox="0 0 20 20" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button></td>
       </tr>`;
     }).join('');
 
