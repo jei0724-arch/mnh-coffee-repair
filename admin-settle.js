@@ -4,6 +4,7 @@ import { escapeHtml } from "./utils.js";
 import { searchParts, getPart } from "./admin-parts.js";
 import { isTracked, stockQty } from "./admin-stock.js";
 import { startBarcodes, stopBarcodes, barcodeInput } from "./admin-barcode.js";
+import { parseBankSms, matchIncoming, matchOutgoing, isConfident, alreadyRecorded } from "./bank-sms.js";
 import { chargePrice, withVat, settlementTotals, stockUsage, stockDiff, monthSummary } from "./erp-calc.js";
 import { $, won, today, showMessage, errorText, moveStock, downloadCsvFile } from "./erp-common.js";
 import { collection, query, orderBy, onSnapshot, doc, updateDoc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -19,6 +20,7 @@ let items = [];      // 작성 중인 정산의 부품 [{ n, s, d, w, r, price, 
 let editingId = null;
 let repairId = '';
 let partnerPaid = false;
+let editingCardFee = 0; // 문자로 기록된 카드 수수료: 수정해도 유지
 let unsubscribes = [];
 
 const form = () => $('settleForm');
@@ -30,7 +32,7 @@ function formData() {
     const value = form().elements[key].value;
     data[key] = NUMBER_FIELDS.includes(key) ? amount(value) : value.trim();
   }
-  return { ...data, items: items.map((c) => ({ ...c })), repairId };
+  return { ...data, items: items.map((c) => ({ ...c })), repairId, cardFee: editingCardFee };
 }
 
 // ── 작성 화면 ──
@@ -90,6 +92,7 @@ function resetForm() {
   editingId = null;
   repairId = '';
   partnerPaid = false;
+  editingCardFee = 0;
   items = [];
   form().reset();
   form().elements.date.value = today();
@@ -105,6 +108,7 @@ function edit(id) {
   editingId = id;
   repairId = s.repairId || '';
   partnerPaid = !!s.partnerPaid;
+  editingCardFee = Number(s.cardFee) || 0;
   items = (s.items || []).map((c) => ({ ...c }));
   for (const key of FIELDS) form().elements[key].value = s[key] ?? '';
   $('settleRepair').value = repairId;
@@ -150,6 +154,10 @@ async function save(e) {
         stockUsed: used,
         total: t.total,
         partnerPaid: paidAfterSave,
+        // 문자로 기록한 입금 내역·카드 수수료·지급일은 수정해도 지우지 않음
+        cardFee: old?.cardFee || 0,
+        payments: old?.payments || [],
+        ...(paidAfterSave ? { partnerPaidDate: old?.partnerPaidDate || '', partnerSmsKey: old?.partnerSmsKey || '' } : {}),
         createdAt: old?.createdAt || serverTimestamp(),
         updatedAt: serverTimestamp()
       });
@@ -241,7 +249,7 @@ function renderReport() {
   const box = (label, value) => `<div class="bg-white rounded border border-gray-100 p-4"><div class="text-xs text-gray-400">${label}</div><div class="text-lg font-bold mt-1">${value}</div></div>`;
   $('reportStats').innerHTML = box('정산 건수', `${sum.count}건`) + box('매출 (공급가액)', won(sum.supply)) + box('부가세', won(sum.vat))
     + box('청구 합계', won(sum.total)) + box('부품 원가 (매입가)', won(sum.cost)) + box('기사·협력업체 분배', won(sum.partner))
-    + box('이익 (부가세 제외)', won(sum.profit)) + box('이 달 미수금', won(sum.unpaid)) + box('이 달 발주액 (부가세 포함)', won(sum.purchase));
+    + box('카드 수수료', won(sum.fee)) + box('이익 (부가세 제외)', won(sum.profit)) + box('이 달 미수금', won(sum.unpaid)) + box('이 달 발주액 (부가세 포함)', won(sum.purchase));
 
   // 아래 세 목록은 월과 관계없이 남은 금액 전체
   const customer = settlements.map((s) => ({ type: 'customer', id: s.id, label: `${s.date} ${s.customerName}`, amount: settlementTotals(s).unpaid, action: '입금 완료' })).filter((r) => r.amount > 0);
@@ -272,11 +280,154 @@ function exportMonth() {
   const month = $('reportMonth').value || today().slice(0, 7);
   const rows = settlements.filter((s) => String(s.date).startsWith(month)).reverse().map((s) => {
     const t = settlementTotals(s);
-    return [s.date, s.customerName, s.phone, s.title, t.parts, s.labor, s.travel, t.supply, t.vat, t.total, s.received, t.unpaid, t.cost, s.partnerName, s.partnerAmount, s.partnerPaid ? '지급' : '', t.profit];
+    const lastPay = (s.payments || []).map((p) => p.date).sort().pop() || '';
+    return [s.date, s.customerName, s.phone, s.title, t.parts, s.labor, s.travel, t.supply, t.vat, t.total, s.received, lastPay, t.fee, t.unpaid, t.cost, s.partnerName, s.partnerAmount, s.partnerPaid ? '지급' : '', t.profit];
   });
   if (!rows.length) return showMessage('reportMessage', '이 달 정산이 없습니다.', true);
-  downloadCsvFile(`정산_${month}.csv`, [['날짜', '고객', '연락처', '내용', '부품', '공임', '출장비', '공급가액', '부가세', '청구합계', '입금액', '미수금', '부품원가', '기사/협력업체', '분배액', '분배지급', '이익'], ...rows]);
+  downloadCsvFile(`정산_${month}.csv`, [['날짜', '고객', '연락처', '내용', '부품', '공임', '출장비', '공급가액', '부가세', '청구합계', '입금액', '입금일', '카드수수료', '미수금', '부품원가', '기사/협력업체', '분배액', '분배지급', '이익'], ...rows]);
 }
+
+// ── 입금·출금 문자 ──
+let smsRows = []; // [{ item, done, cands, pick, mode, fee, checked, result }]
+
+const unpaidOf = (s) => settlementTotals(s).unpaid;
+const kindLabel = { exact: '금액 일치', card: '카드 수수료 차감으로 추정', partial: '일부 입금 (이름 일치)' };
+
+function smsParse() {
+  const { ok, failed } = parseBankSms($('smsText').value);
+  smsRows = ok.map((item) => {
+    const done = alreadyRecorded(item, settlements, orders);
+    if (item.kind === 'in') {
+      const cands = matchIncoming(item, settlements);
+      const top = cands[0];
+      return { item, done, cands, pick: top ? top.settlement.id : '', mode: top?.kind === 'card' ? 'card' : 'in', fee: top?.kind === 'card' ? top.fee : 0, checked: !done && isConfident(cands) };
+    }
+    const cands = matchOutgoing(item, settlements, orders);
+    const top = cands[0];
+    return { item, done, cands, pick: top ? (top.type === 'supplier' ? 'o:' + top.order.id : 'p:' + top.settlement.id) : '', mode: 'in', fee: 0, checked: !done && cands.length === 1 };
+  });
+  smsRender();
+  const parts = [`${ok.length}건을 읽었습니다.`];
+  if (failed.length) parts.push(`${failed.length}건은 읽지 못했습니다: ${failed.map((f) => f.slice(0, 40)).join(' / ')}`);
+  showMessage('smsMessage', ok.length || failed.length ? parts.join(' ') : '문자를 붙여넣어 주세요.', !ok.length);
+}
+
+function smsOptions(row) {
+  const { item } = row;
+  const label = (text, value, selected) => `<option value="${escapeHtml(value)}"${selected ? ' selected' : ''}>${escapeHtml(text)}</option>`;
+  let html = label('맞는 건 없음 (처리 안 함)', '', !row.pick);
+  const seen = new Set();
+  const add = (value, text) => { if (!seen.has(value)) { seen.add(value); html += label(text, value, row.pick === value); } };
+  if (item.kind === 'in') {
+    for (const c of row.cands) add(c.settlement.id, `추천 · ${c.settlement.date} ${c.settlement.customerName} · 남은 ${won(unpaidOf(c.settlement))} · ${kindLabel[c.kind]}`);
+    for (const s of settlements) if (unpaidOf(s) > 0) add(s.id, `${s.date} ${s.customerName} · ${s.title || ''} · 남은 ${won(unpaidOf(s))}`);
+  } else {
+    for (const c of row.cands) {
+      if (c.type === 'supplier') add('o:' + c.order.id, `추천 · 공급사 발주 ${(c.order.items || []).length}종 · ${won(withVat(Number(c.order.total) || 0))}`);
+      else add('p:' + c.settlement.id, `추천 · ${c.settlement.partnerName || '이름 없음'} 분배 (${c.settlement.customerName}) · ${won(c.settlement.partnerAmount)}`);
+    }
+    for (const o of orders) if (o.status !== '취소' && !o.paid) add('o:' + o.id, `공급사 발주 ${(o.items || []).length}종 · ${won(withVat(Number(o.total) || 0))}`);
+    for (const s of settlements) if (s.partnerAmount > 0 && !s.partnerPaid) add('p:' + s.id, `${s.partnerName || '이름 없음'} 분배 (${s.customerName}) · ${won(s.partnerAmount)}`);
+  }
+  return html;
+}
+
+function smsRender() {
+  $('smsApplyBtn').classList.toggle('hidden', !smsRows.some((r) => !r.done && !r.result));
+  $('smsResult').innerHTML = smsRows.map((row, i) => {
+    const { item } = row;
+    const head = `<div class="text-sm"><span class="text-xs text-gray-500">${escapeHtml(item.date)} ${escapeHtml(item.time)}</span> <span class="text-xs rounded px-2 py-0.5 ${item.kind === 'in' ? 'bg-forest text-white' : 'bg-copper text-ink'}">${item.kind === 'in' ? '입금' : '출금'}</span> <b>${won(item.amount)}</b> ${escapeHtml(item.name || '(이름 없음)')}</div>`;
+    const box = (inner) => `<div class="border border-gray-100 rounded p-3 space-y-2">${head}${inner}</div>`;
+    if (row.result) return box(`<div class="text-xs ${row.result.error ? 'text-red-500' : 'text-gray-500'}">${escapeHtml(row.result.text)}</div>`);
+    if (row.done) return box('<div class="text-xs text-gray-500">이미 처리한 문자입니다.</div>');
+    const card = item.kind === 'in' && row.mode === 'card';
+    const mode = item.kind === 'in' ? `<select data-i="${i}" class="smsMode border border-gray-200 rounded px-2 py-1 text-xs"><option value="in"${card ? '' : ' selected'}>입금 (받은 금액만큼 반영)</option><option value="card"${card ? ' selected' : ''}>카드 결제 (수수료 포함 전액 반영)</option></select>
+      ${card ? `<label class="text-xs">수수료 <input type="number" min="0" step="1" value="${Number(row.fee)}" data-i="${i}" class="smsFee w-24 border border-gray-200 rounded px-2 py-1 text-xs">원</label>` : ''}` : '';
+    return box(`<select data-i="${i}" class="smsPick w-full border border-gray-200 rounded px-2 py-1.5 text-xs">${smsOptions(row)}</select>
+      <div class="flex flex-wrap items-center gap-3">${mode}<label class="text-xs flex items-center gap-1.5 ml-auto"><input type="checkbox" data-i="${i}" class="smsCheck"${row.checked && row.pick ? ' checked' : ''}> 처리</label></div>`);
+  }).join('');
+}
+
+async function applyIncoming(row) {
+  const { item } = row;
+  const ref = doc(db, 'settlements', row.pick);
+  const fee = row.mode === 'card' ? amount(row.fee) : 0;
+  return runTransaction(db, async (tx) => {
+    const s = (await tx.get(ref)).data();
+    if (!s) throw new Error('삭제된 정산입니다.');
+    if ((s.payments || []).some((p) => p.key === item.key)) throw new Error('이미 처리한 문자입니다.');
+    const add = item.amount + fee;
+    const unpaid = settlementTotals(s).unpaid;
+    if (add > unpaid) throw new Error(`${s.customerName}: 남은 금액(${won(unpaid)})보다 큽니다.`);
+    tx.update(ref, {
+      received: (Number(s.received) || 0) + add,
+      cardFee: (Number(s.cardFee) || 0) + fee,
+      payments: [...(s.payments || []), { date: item.date, time: item.time, amount: item.amount, fee, payer: item.name, key: item.key, mode: row.mode }]
+    });
+    return `${s.customerName}: ${won(add)} 반영 (${s.date} 정산)${fee ? `, 카드 수수료 ${won(fee)}` : ''}`;
+  }).then((text) => { if (editingId === row.pick) resetForm(); return text; });
+}
+
+async function applyOutgoing(row) {
+  const { item } = row;
+  const id = row.pick.slice(2);
+  if (row.pick.startsWith('o:')) {
+    await updateDoc(doc(db, 'purchaseOrders', id), { paid: true, paidDate: item.date, smsKey: item.key });
+    return '공급사 발주를 지급 완료로 처리했습니다.';
+  }
+  await updateDoc(doc(db, 'settlements', id), { partnerPaid: true, partnerPaidDate: item.date, partnerSmsKey: item.key });
+  if (editingId === id) resetForm();
+  return '기사·협력업체 분배를 지급 완료로 처리했습니다.';
+}
+
+async function smsApply() {
+  const rows = smsRows.filter((r) => r.checked && r.pick && !r.done && !r.result);
+  if (!rows.length) return showMessage('smsMessage', '처리할 건을 체크해 주세요.', true);
+  if (!confirm(`${rows.length}건을 처리할까요?`)) return;
+  $('smsApplyBtn').disabled = true;
+  let okCount = 0;
+  for (const row of rows) {
+    try {
+      row.result = { text: row.item.kind === 'in' ? await applyIncoming(row) : await applyOutgoing(row) };
+      okCount += 1;
+    } catch (err) {
+      console.error(err);
+      row.result = { text: '처리 실패: ' + errorText(err), error: true };
+    }
+  }
+  $('smsApplyBtn').disabled = false;
+  smsRender();
+  showMessage('smsMessage', `${okCount}건 처리했습니다.${okCount < rows.length ? ` ${rows.length - okCount}건은 실패했습니다.` : ''}`, okCount < rows.length);
+}
+
+$('smsParseBtn').addEventListener('click', smsParse);
+$('smsClearBtn').addEventListener('click', () => { $('smsText').value = ''; smsRows = []; smsRender(); showMessage('smsMessage', ''); });
+$('smsApplyBtn').addEventListener('click', smsApply);
+$('smsResult').addEventListener('change', (e) => {
+  const row = smsRows[e.target.dataset.i];
+  if (!row) return;
+  if (e.target.matches('.smsPick')) {
+    row.pick = e.target.value;
+    row.checked = !!row.pick;
+    if (row.item.kind === 'in') {
+      const cand = row.cands.find((c) => c.settlement.id === row.pick);
+      const s = settlements.find((x) => x.id === row.pick);
+      row.mode = cand?.kind === 'card' ? 'card' : 'in';
+      row.fee = cand?.kind === 'card' ? cand.fee : 0;
+      if (s && !cand && unpaidOf(s) > row.item.amount) row.fee = 0;
+    }
+    smsRender();
+  } else if (e.target.matches('.smsMode')) {
+    row.mode = e.target.value;
+    const s = settlements.find((x) => x.id === row.pick);
+    row.fee = row.mode === 'card' && s ? Math.max(0, unpaidOf(s) - row.item.amount) : 0;
+    smsRender();
+  } else if (e.target.matches('.smsFee')) {
+    row.fee = amount(e.target.value);
+  } else if (e.target.matches('.smsCheck')) {
+    row.checked = e.target.checked;
+  }
+});
 
 // 접수 목록은 admin.html이 이미 구독하므로 넘겨받음
 export function setRepairs(list) {

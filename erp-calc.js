@@ -9,7 +9,7 @@ export const withVat = (amount) => amount + Math.round(amount * VAT_RATE);
 const num = (v) => Number(v) || 0;
 
 // 정산 1건의 금액. items: [{ price(청구단가), w(매입단가), qty }]
-export function settlementTotals({ items = [], labor = 0, travel = 0, partnerAmount = 0, received = 0 }) {
+export function settlementTotals({ items = [], labor = 0, travel = 0, partnerAmount = 0, received = 0, cardFee = 0 }) {
   const parts = items.reduce((a, c) => a + num(c.price) * num(c.qty), 0);
   const cost = items.reduce((a, c) => a + num(c.w) * num(c.qty), 0);
   const supply = parts + num(labor) + num(travel);
@@ -19,7 +19,8 @@ export function settlementTotals({ items = [], labor = 0, travel = 0, partnerAmo
     vat: total - supply,
     total,
     unpaid: total - num(received),
-    profit: supply - cost - num(partnerAmount), // 부가세 제외
+    fee: num(cardFee),
+    profit: supply - cost - num(partnerAmount) - num(cardFee), // 부가세 제외, 카드 수수료도 비용
   };
 }
 
@@ -50,12 +51,12 @@ export function stockDiff(before = [], after = []) {
 
 // 월별 현황. settlements는 date(YYYY-MM-DD), orders는 month(YYYY-MM)·total(부가세 별도)
 export function monthSummary(month, settlements, orders) {
-  const sum = { count: 0, supply: 0, vat: 0, total: 0, cost: 0, partner: 0, profit: 0, unpaid: 0, purchase: 0 };
+  const sum = { count: 0, supply: 0, vat: 0, total: 0, cost: 0, partner: 0, fee: 0, profit: 0, unpaid: 0, purchase: 0 };
   for (const s of settlements) {
     if (!String(s.date).startsWith(month)) continue;
     const t = settlementTotals(s);
     sum.count += 1;
-    for (const key of ['supply', 'vat', 'total', 'cost', 'profit', 'unpaid']) sum[key] += t[key];
+    for (const key of ['supply', 'vat', 'total', 'cost', 'fee', 'profit', 'unpaid']) sum[key] += t[key];
     sum.partner += num(s.partnerAmount);
   }
   for (const o of orders) {
