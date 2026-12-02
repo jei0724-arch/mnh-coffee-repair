@@ -1,7 +1,7 @@
 // 여러 페이지에서 함께 쓰는 함수 모음
 
 // Google Apps Script 웹 앱 URL (apps-script/notify.gs 배포 후 붙여넣기). 비어 있으면 알림을 보내지 않음
-const NOTIFY_URL = '';
+const NOTIFY_URL = 'https://script.google.com/macros/s/AKfycbzMZob-8knu4mIQNvNgxR4miHoMkuoAEvTu2w1ppVhNmQCN376gKYt2bJuu6MfRFhKp/exec';
 
 // 사용자가 입력한 값을 innerHTML에 넣기 전에 반드시 거쳐야 함 (XSS 방지)
 export function escapeHtml(value) {
