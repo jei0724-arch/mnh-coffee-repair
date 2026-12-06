@@ -13,7 +13,7 @@
  */
 
 const LABELS = { repair: '수리 접수', inquiry: '문의' };
-const ADMIN_URL = 'https://mnh-coffee-repair.vercel.app/admin.html';
+const ADMIN_URL = 'https://www.mnhcoffee.com/admin.html';
 const MAX_PER_HOUR = 20; // 장난/스팸 호출로 메일이 폭주하는 것을 방지
 
 function doPost(e) {
