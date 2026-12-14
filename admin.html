@@ -84,6 +84,7 @@
     <button data-view="stock" class="viewTab tab text-sm font-medium px-4 py-2 rounded bg-white border border-gray-200">재고</button>
     <button data-view="settle" class="viewTab tab text-sm font-medium px-4 py-2 rounded bg-white border border-gray-200">정산</button>
     <button data-view="report" class="viewTab tab text-sm font-medium px-4 py-2 rounded bg-white border border-gray-200">매출 현황</button>
+    <button data-view="visits" class="viewTab tab text-sm font-medium px-4 py-2 rounded bg-white border border-gray-200">접속 통계</button>
   </div>
 
   <!-- 접수 리스트 -->
@@ -431,6 +432,43 @@
     <div id="reportUnpaid" class="grid md:grid-cols-3 gap-3 items-start"></div>
     <p id="reportMessage" class="text-xs mt-2 hidden"></p>
   </section>
+
+  <!-- 접속 통계 (동작: admin-visits.js, 기록: visit.js) -->
+  <section id="visitsView" class="hidden">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <h1 class="text-lg font-bold">접속 통계</h1>
+      <div class="flex gap-2">
+        <select id="visitsRange" class="border border-gray-200 rounded px-3 py-2 text-sm bg-white">
+          <option value="1">오늘</option>
+          <option value="7" selected>최근 7일</option>
+          <option value="30">최근 30일</option>
+          <option value="90">최근 90일</option>
+        </select>
+        <button type="button" id="visitsRefreshBtn" class="text-sm border border-ink/30 rounded px-4 py-2">새로고침</button>
+      </div>
+    </div>
+    <div id="visitsStats" class="grid grid-cols-2 md:grid-cols-3 gap-3"></div>
+    <div class="grid md:grid-cols-2 gap-3 mt-6">
+      <div class="bg-white rounded border border-gray-100 p-4">
+        <h2 class="text-sm font-bold mb-3">날짜별 방문자</h2>
+        <div id="visitsDaily"></div>
+      </div>
+      <div class="bg-white rounded border border-gray-100 p-4">
+        <h2 class="text-sm font-bold mb-3">시간대별 방문</h2>
+        <div id="visitsHourly"></div>
+      </div>
+      <div class="bg-white rounded border border-gray-100 p-4">
+        <h2 class="text-sm font-bold mb-3">페이지별 조회와 머문 시간</h2>
+        <div id="visitsPages"></div>
+      </div>
+      <div class="bg-white rounded border border-gray-100 p-4">
+        <h2 class="text-sm font-bold mb-3">유입 경로</h2>
+        <div id="visitsRefs"></div>
+      </div>
+    </div>
+    <p id="visitsMessage" class="text-xs mt-2 text-gray-500"></p>
+    <p class="text-xs text-gray-400 mt-1">머문 시간은 화면을 실제로 보고 있던 시간만 셉니다(한 페이지당 최대 30분). 관리자 페이지에 로그인한 브라우저의 방문은 빼고 셉니다.</p>
+  </section>
 </main>
 
 <div id="printArea"></div>
@@ -441,6 +479,7 @@
   import { startParts, stopParts } from "./admin-parts.js";
   import { startStock, stopStock } from "./admin-stock.js";
   import { startSettle, stopSettle, setRepairs } from "./admin-settle.js";
+  import { loadVisits } from "./admin-visits.js";
   import { collection, query, orderBy, onSnapshot, doc, updateDoc, addDoc, deleteDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
   import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import { ref, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
@@ -480,6 +519,7 @@
       document.querySelectorAll('.viewTab').forEach(t => {
         document.getElementById(`${t.dataset.view}View`).classList.toggle('hidden', t !== tab);
       });
+      if (tab.dataset.view === 'visits') loadVisits();
     });
   });
 
@@ -495,9 +535,12 @@
   });
 
   logoutBtn.addEventListener('click', () => signOut(auth));
+  document.getElementById('visitsRange').addEventListener('change', loadVisits);
+  document.getElementById('visitsRefreshBtn').addEventListener('click', loadVisits);
 
   onAuthStateChanged(auth, (user) => {
     if (user) {
+      localStorage.setItem('mnh-no-track', '1'); // 이 브라우저의 방문은 접속 통계에서 제외
       loginView.classList.add('hidden');
       dashboardView.classList.remove('hidden');
       logoutBtn.classList.remove('hidden');
