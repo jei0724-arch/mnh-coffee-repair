@@ -20,16 +20,34 @@
     } catch { return rid(); }
   };
 
-  const visitor = stored(localStorage, 'mnh-vid');   // 같은 브라우저 = 같은 방문자
-  const session = stored(sessionStorage, 'mnh-sid'); // 같은 탭에서 이어 본 페이지 = 한 번의 방문
+  const visitor = stored(localStorage, 'mnh-vid'); // 같은 브라우저 = 같은 방문자
   const id = rid();
   const base = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/pageviews`;
 
+  // 유입 경로: 광고·링크에 붙인 utm_source 가 있으면 그것, 없으면 다른 사이트에서 넘어온 주소
   let ref = '';
   try {
     const r = document.referrer && new URL(document.referrer);
     if (r && r.hostname !== location.hostname) ref = r.hostname.replace(/^www\./, '');
+    ref = new URLSearchParams(location.search).get('utm_source') || ref;
   } catch {}
+
+  // 한 번의 방문: 30분 넘게 아무 페이지도 안 보다가 다시 오거나, 다른 사이트를 거쳐 들어오면 새 방문으로 셈
+  // (탭 단위로 세면 휴대폰에서 며칠 열어 둔 탭이 한 번의 방문으로 합쳐짐)
+  const SESSION_GAP = 30 * 60 * 1000;
+  const touch = () => { try { localStorage.setItem('mnh-sid-at', String(Date.now())); } catch {} };
+  let session;
+  try {
+    session = localStorage.getItem('mnh-sid');
+    const last = Number(localStorage.getItem('mnh-sid-at')) || 0;
+    const newRef = ref && ref !== localStorage.getItem('mnh-sid-ref'); // 새로고침은 같은 유입으로 봄
+    if (!session || newRef || Date.now() - last > SESSION_GAP) {
+      session = rid();
+      localStorage.setItem('mnh-sid', session);
+    }
+    if (ref) localStorage.setItem('mnh-sid-ref', ref);
+  } catch { session = rid(); }
+  touch();
 
   const s = (v) => ({ stringValue: String(v) });
   const created = fetch(`${base}?documentId=${id}&key=${KEY}`, {
@@ -51,7 +69,7 @@
   let sent = 0;
 
   const send = () => {
-    if (since) { visibleMs += Date.now() - since; since = 0; }
+    if (since) { visibleMs += Date.now() - since; since = 0; touch(); }
     const sec = Math.min(MAX_SEC, Math.round(visibleMs / 1000));
     if (sec <= sent) return;
     sent = sec;

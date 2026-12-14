@@ -43,7 +43,7 @@ export async function loadVisits() {
       return { v: x.v, s: x.s, p: x.p || '/', r: x.r || '', m: !!x.m, t: x.t.toDate(), dur: Number(x.dur) || 0 };
     });
     render(rows, start, days);
-    $('visitsMessage').textContent = rows.length ? `${new Date().toLocaleTimeString('ko-KR')} 기준` : '아직 기록이 없습니다. 홈페이지 방문이 생기면 여기에 쌓입니다.';
+    $('visitsMessage').textContent = rows.length ? `${new Date().toLocaleTimeString('ko-KR')} 기준` : '아직 기록이 없습니다. 홈페이지를 열어 봐도 계속 0건이면 Firestore 규칙에 pageviews 항목이 게시됐는지 확인해 주세요(설정가이드.md "접속 통계").';
   } catch (err) {
     $('visitsMessage').textContent = err.code === 'permission-denied'
       ? 'Firestore 규칙에 pageviews 항목이 없습니다. 설정가이드.md의 "접속 통계" 규칙을 콘솔에 게시해 주세요.'
