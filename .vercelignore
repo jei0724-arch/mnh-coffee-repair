@@ -1,0 +1,7 @@
+# 사이트에 공개할 필요가 없는 파일 (서버 코드, 설정 문서, 스크립트)
+functions
+apps-script
+private
+.claude
+설정가이드.md
+upload.ps1

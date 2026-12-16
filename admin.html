@@ -813,7 +813,10 @@
     try {
       const res = await fetch('https://us-central1-mnh-coffee-repair.cloudfunctions.net/generateDescription', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${await auth.currentUser.getIdToken()}`,
+        },
         body: JSON.stringify({ title, category: caseForm.category.value }),
       });
       const data = await res.json();

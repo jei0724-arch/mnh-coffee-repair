@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#141210">
 <title>브레빌 커피머신 수리 - 경기 평택 엠엔에이치(M&H)</title>
 <meta name="description" content="브레빌(Breville), 드롱기, 유라, 가찌아 등 커피 머신 전문 수리 업체 엠엔에이치(M&H). 경기 평택 진위면 소재. 브레빌 오라클, 바리스타 익스프레스 등 가정용 전자동 머신부터 상업용 그룹헤드 머신, 캡슐 커피머신까지 수리합니다. 온라인 수리 접수 가능, 예약 후 방문.">
 <link rel="canonical" href="https://www.mnhcoffee.com/">
@@ -72,8 +73,8 @@
     </nav>
     <div class="flex items-center gap-2">
       <a href="request.html" class="btn-copper text-sm font-bold px-3.5 sm:px-5 py-2.5 rounded whitespace-nowrap">수리 접수하기</a>
-      <button id="mobileMenuBtn" class="md:hidden w-10 h-10 -mr-2 flex items-center justify-center text-white" aria-label="메뉴 열기">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      <button id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileMenu" class="md:hidden w-10 h-10 -mr-2 flex items-center justify-center text-white" aria-label="메뉴 열기">
+        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
     </div>
   </div>
@@ -85,7 +86,8 @@
 </header>
 <script>
   document.getElementById('mobileMenuBtn')?.addEventListener('click', () => {
-    document.getElementById('mobileMenu').classList.toggle('hidden');
+    const open = !document.getElementById('mobileMenu').classList.toggle('hidden');
+    document.getElementById('mobileMenuBtn').setAttribute('aria-expanded', String(open));
   });
 </script>
 
@@ -111,7 +113,7 @@
     </ul>
     </div>
     <figure class="mt-8 md:mt-0 w-3/5 md:w-full max-w-sm mx-auto">
-      <img src="hero.jpg" alt="브레빌 커피머신 내부의 밸브 부품을 분리해 수리하는 모습" width="720" height="960" class="case-photo rounded w-full aspect-[3/4] object-cover border border-copper">
+      <img src="hero.jpg" fetchpriority="high" alt="브레빌 커피머신 내부의 밸브 부품을 분리해 수리하는 모습" width="720" height="960" class="case-photo rounded w-full aspect-[3/4] object-cover border border-copper">
       <figcaption class="mt-2 text-xs text-white/60 text-center">실제 수리 작업 사진</figcaption>
     </figure>
   </div>
@@ -260,7 +262,7 @@
 
 <footer class="text-center text-xs text-gray-500 px-6 pt-8 pb-28 md:pb-10 space-y-2">
   <p>상호 엠엔에이치(M&amp;H) · 대표전화 <a href="tel:010-9996-6388" class="underline">010-9996-6388</a></p>
-  <p>© 2026 M&amp;H Coffee Repair. All rights reserved. · <a href="https://blog.naver.com/mnh2311" target="_blank" rel="noopener" class="underline">블로그</a></p>
+  <p>© 2026 M&amp;H Coffee Repair. All rights reserved. · <a href="https://blog.naver.com/mnh2311" target="_blank" rel="noopener" class="underline">블로그</a> · <a href="privacy.html" class="underline">개인정보처리방침</a></p>
 </footer>
 
 <script type="module">
@@ -271,7 +273,7 @@
   const box = document.getElementById('homeCases');
   const photo = (url, label, tone) => `
     <div class="relative">
-      <img src="${safeUrl(url)}" alt="${label}" loading="lazy" class="case-photo w-full aspect-[3/4] object-cover">
+      <img src="${safeUrl(url)}" alt="${label}" loading="lazy" width="300" height="400" class="case-photo w-full aspect-[3/4] object-cover">
       <span class="absolute left-0 bottom-0 ${tone} text-[10px] font-bold tracking-widest px-2 py-1">${label}</span>
     </div>`;
 
@@ -344,8 +346,8 @@
 }
 </script>
 
-<a href="http://pf.kakao.com/_bAWln/chat" target="_blank" rel="noopener" aria-label="카카오톡 채널 상담하기" class="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-[#FEE500] text-[#3c1e1e] font-bold pl-3 pr-4 py-3 rounded-full shadow-lg hover:brightness-95 transition">
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3.5C6.98 3.5 3 6.79 3 10.86c0 2.62 1.67 4.92 4.19 6.24-.18.68-.68 2.51-.78 2.9-.12.48.18.47.38.34.15-.1 2.42-1.65 3.41-2.32.58.08 1.18.12 1.8.12 5.02 0 9-3.29 9-7.36S17.02 3.5 12 3.5Z" fill="#3c1e1e"/></svg>
+<a href="https://pf.kakao.com/_bAWln/chat" target="_blank" rel="noopener" aria-label="카카오톡 채널 상담하기" class="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-[#FEE500] text-[#3c1e1e] font-bold pl-3 pr-4 py-3 rounded-full shadow-lg hover:brightness-95 transition">
+  <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3.5C6.98 3.5 3 6.79 3 10.86c0 2.62 1.67 4.92 4.19 6.24-.18.68-.68 2.51-.78 2.9-.12.48.18.47.38.34.15-.1 2.42-1.65 3.41-2.32.58.08 1.18.12 1.8.12 5.02 0 9-3.29 9-7.36S17.02 3.5 12 3.5Z" fill="#3c1e1e"/></svg>
   <span class="text-sm">카톡 상담</span>
 </a>
 

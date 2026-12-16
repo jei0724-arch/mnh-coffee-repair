@@ -1,7 +1,27 @@
 const { onRequest } = require("firebase-functions/v2/https");
 const { defineSecret } = require("firebase-functions/params");
 const Anthropic = require("@anthropic-ai/sdk");
-const cors = require("cors")({ origin: true });
+const { initializeApp } = require("firebase-admin/app");
+const { getAuth } = require("firebase-admin/auth");
+const cors = require("cors")({
+  origin: ["https://www.mnhcoffee.com", "https://mnhcoffee.com"],
+});
+
+initializeApp();
+
+// 이 함수는 유료 Claude API를 쓰므로 관리자 계정만 호출할 수 있게 막는다
+const ADMIN_UIDS = ["NLGFQbRlYzP6c8Oy5nvGglDqFgL2"];
+
+async function isAdmin(req) {
+  const match = /^Bearer (.+)$/.exec(req.get("Authorization") || "");
+  if (!match) return false;
+  try {
+    const token = await getAuth().verifyIdToken(match[1]);
+    return ADMIN_UIDS.includes(token.uid);
+  } catch {
+    return false;
+  }
+}
 
 const anthropicApiKey = defineSecret("ANTHROPIC_API_KEY");
 
@@ -20,8 +40,13 @@ exports.generateDescription = onRequest(
         return;
       }
 
+      if (!(await isAdmin(req))) {
+        res.status(403).json({ error: "관리자 로그인이 필요합니다." });
+        return;
+      }
+
       const { title, category } = req.body || {};
-      if (!title || typeof title !== "string" || !title.trim()) {
+      if (!title || typeof title !== "string" || !title.trim() || title.length > 200) {
         res.status(400).json({ error: "제목을 입력해주세요." });
         return;
       }
@@ -46,7 +71,7 @@ exports.generateDescription = onRequest(
         res.status(200).json({ description: textBlock ? textBlock.text.trim() : "" });
       } catch (err) {
         console.error(err);
-        res.status(500).json({ error: "생성 중 오류가 발생했습니다: " + err.message });
+        res.status(500).json({ error: "생성 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요." });
       }
     });
   }
