@@ -10,7 +10,7 @@
         { "key": "Cross-Origin-Opener-Policy", "value": "same-origin-allow-popups" },
         {
           "key": "Content-Security-Policy-Report-Only",
-          "value": "default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: blob: https://firebasestorage.googleapis.com; font-src 'self' data: https://cdn.jsdelivr.net; connect-src 'self' https://firestore.googleapis.com https://firebasestorage.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://us-central1-mnh-coffee-repair.cloudfunctions.net https://script.google.com https://script.googleusercontent.com; frame-src https://mnh-coffee-repair.firebaseapp.com; upgrade-insecure-requests"
+          "value": "default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: blob: https://firebasestorage.googleapis.com; font-src 'self' data: https://cdn.jsdelivr.net; connect-src 'self' https://firestore.googleapis.com https://firebasestorage.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://us-central1-mnh-coffee-repair.cloudfunctions.net https://script.google.com https://script.googleusercontent.com; frame-src https://mnh-coffee-repair.firebaseapp.com https://maps.google.com https://www.google.com; upgrade-insecure-requests"
         }
       ]
     },
