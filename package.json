@@ -4,5 +4,8 @@
   "private": true,
   "dependencies": {
     "@anthropic-ai/sdk": "^0.116.0"
+  },
+  "scripts": {
+    "build:css": "npx -y tailwindcss@3 -c tailwind.config.js -o tw.css --minify"
   }
 }

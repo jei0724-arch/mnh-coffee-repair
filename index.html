@@ -14,8 +14,6 @@
 <meta name="naver-site-verification" content="a3f958bf074cb558fded776f2b6b8564239a97bb" />
 <meta name="naver-site-verification" content="4cbbc3e8290d5f289daf1dbc2fa6e9574f676314" />
 <meta name="naver-site-verification" content="88e8dbf62f59a6868f98d51218e542c3ad00f6d0" />
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="tw.js"></script>
 <script src="visit.js" defer></script>
 <script type="application/ld+json">
 {
@@ -49,6 +47,7 @@
 }
 </script>
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="tw.css">
 <link rel="icon" href="logo-icon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="브레빌 커피머신 수리 - 경기 평택 엠엔에이치(M&H)">
@@ -177,7 +176,7 @@
     <ol class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 text-sm">
       <li class="border-t-2 border-ink pt-4"><span class="font-semibold">01</span><h3 class="font-bold text-base my-2">접수</h3><p class="text-gray-500">증상과 사진을 온라인으로 남겨 주세요.</p></li>
       <li class="border-t-2 border-ink pt-4"><span class="font-semibold">02</span><h3 class="font-bold text-base my-2">연락·예약</h3><p class="text-gray-500">확인 후 1영업일 이내 연락드립니다. 서울 남부·경기 남부는 내방 접수 및 당일 수리, 그 외 지역은 택배 입고가 가능합니다.</p></li>
-      <li class="border-t-2 border-ink pt-4"><span class="font-semibold">03</span><h3 class="font-bold text-base my-2">진단·수리</h3><p class="text-gray-500">원인을 점검하고 수리합니다.</p></li>
+      <li class="border-t-2 border-ink pt-4"><span class="font-semibold">03</span><h3 class="font-bold text-base my-2">진단·수리</h3><p class="text-gray-500">원인을 점검한 뒤 견적을 먼저 알려 드리고, 동의하시면 수리를 진행합니다.</p></li>
       <li class="border-t-2 border-ink pt-4"><span class="font-semibold">04</span><h3 class="font-bold text-base my-2">결과 확인</h3><p class="text-gray-500">수리 전후 사진과 작업 내역을 남겨 드립니다.</p></li>
     </ol>
   </div>
@@ -216,7 +215,7 @@
     <ul class="grid grid-cols-5 gap-2 text-center text-sm">
       <li class="border border-white/20 rounded py-2">평택</li><li class="border border-white/20 rounded py-2">수원</li><li class="border border-white/20 rounded py-2">동탄</li><li class="border border-white/20 rounded py-2">오산</li><li class="border border-white/20 rounded py-2">용인</li><li class="border border-white/20 rounded py-2">분당</li><li class="border border-white/20 rounded py-2">성남</li><li class="border border-white/20 rounded py-2">강남</li><li class="border border-white/20 rounded py-2">서초</li><li class="border border-white/20 rounded py-2">안양</li>
     </ul>
-    <p class="text-xs text-white/60 mt-4">평택 본점: 경기도 평택시 진위면 가곡4길 9-99 1층 101호 (예약 후 방문)</p>
+    <p class="text-xs text-white/60 mt-4">평택 본점: 경기도 평택시 진위면 가곡4길 9-99 1층 101호 (예약 후 방문) · <a href="https://map.naver.com/p/search/%EA%B2%BD%EA%B8%B0%EB%8F%84%20%ED%8F%89%ED%83%9D%EC%8B%9C%20%EC%A7%84%EC%9C%84%EB%A9%B4%20%EA%B0%80%EA%B3%A14%EA%B8%B8%209-99" target="_blank" rel="noopener" class="underline">지도 보기</a></p>
   </div>
   <div class="bg-white border border-ink/10 rounded p-6">
     <span class="text-gray-500 text-xs">그 외 지역</span>
@@ -254,7 +253,7 @@
 <!-- 업체 정보 -->
 <section class="bg-ink text-white">
   <div class="max-w-6xl mx-auto px-6 py-12 grid md:grid-cols-3 gap-8 text-sm">
-    <div><span class="block text-copper text-xs mb-2">주소</span>경기도 평택시 진위면 가곡4길 9-99 1층 101호</div>
+    <div><span class="block text-copper text-xs mb-2">주소</span>경기도 평택시 진위면 가곡4길 9-99 1층 101호<span class="flex gap-3 mt-3 text-xs"><a href="https://map.naver.com/p/search/%EA%B2%BD%EA%B8%B0%EB%8F%84%20%ED%8F%89%ED%83%9D%EC%8B%9C%20%EC%A7%84%EC%9C%84%EB%A9%B4%20%EA%B0%80%EA%B3%A14%EA%B8%B8%209-99" target="_blank" rel="noopener" class="border-b border-copper pb-0.5 hover:text-copper-light">네이버 지도</a><a href="https://map.kakao.com/link/search/%EA%B2%BD%EA%B8%B0%EB%8F%84%20%ED%8F%89%ED%83%9D%EC%8B%9C%20%EC%A7%84%EC%9C%84%EB%A9%B4%20%EA%B0%80%EA%B3%A14%EA%B8%B8%209-99" target="_blank" rel="noopener" class="border-b border-copper pb-0.5 hover:text-copper-light">카카오맵</a></span></div>
     <div><span class="block text-copper text-xs mb-2">영업시간</span>매일 09:00 - 18:00 (예약 후 방문 가능)</div>
     <div><span class="block text-copper text-xs mb-2">전화 문의</span><a href="tel:010-9996-6388">010-9996-6388</a></div>
   </div>

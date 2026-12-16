@@ -6,14 +6,13 @@
 <meta name="theme-color" content="#141210">
 <title>수리 접수 신청 - M&H 엠엔에이치</title>
 <link rel="canonical" href="https://www.mnhcoffee.com/request.html">
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="tw.js"></script>
 <script src="visit.js" defer></script>
 <style>
   .spinner { border: 3px solid color-mix(in srgb, var(--color-black) 13%, transparent); border-top-color: var(--color-black); border-radius: 50%; width: 20px; height: 20px; animation: spin 0.8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 </style>
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="tw.css">
 <link rel="icon" href="logo-icon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="수리 접수 신청 - M&H 엠엔에이치">
@@ -77,8 +76,26 @@
     <div class="grid md:grid-cols-2 gap-5">
       <div>
         <label for="r-brand" class="block text-sm font-bold mb-1.5">머신 브랜드 <span class="text-red-500">*</span></label>
-        <input type="text" id="r-brand" name="deviceType" required maxlength="50" placeholder="예: 드롱기, 브레빌 등"
-          class="w-full border border-gray-200 rounded px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ink">
+        <select id="r-brand" name="deviceType" required
+          class="w-full border border-gray-200 rounded px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-ink">
+          <option value="">선택해 주세요</option>
+          <option value="브레빌">브레빌 (Breville)</option>
+          <option value="드롱기">드롱기 (De&#39;Longhi)</option>
+          <option value="유라">유라 (Jura)</option>
+          <option value="가찌아">가찌아 (Gaggia)</option>
+          <option value="필립스">필립스 (Philips)</option>
+          <option value="세코">세코 (Saeco)</option>
+          <option value="밀레">밀레 (Miele)</option>
+          <option value="밀리타">밀리타 (Melitta)</option>
+          <option value="바라짜">바라짜 (Baratza)</option>
+          <option value="라마르조코">라마르조코 (La Marzocco)</option>
+          <option value="라심발리">라심발리 (La Cimbali)</option>
+          <option value="란실리오">란실리오 (Rancilio)</option>
+          <option value="말코닉">말코닉 (Mahlkönig)</option>
+          <option value="기타">기타 (직접 입력)</option>
+        </select>
+        <input type="text" id="r-brand-other" name="brandOther" maxlength="50" placeholder="브랜드 이름" aria-label="기타 브랜드 이름"
+          class="hidden w-full mt-2 border border-gray-200 rounded px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ink">
       </div>
       <div>
         <label for="r-model" class="block text-sm font-bold mb-1.5">모델명</label>
@@ -87,9 +104,19 @@
       </div>
     </div>
 
+    <fieldset>
+      <legend class="block text-sm font-bold mb-1.5">맡기실 방법 <span class="text-red-500">*</span></legend>
+      <div class="grid grid-cols-3 gap-2 text-sm">
+        <label class="flex items-center justify-center gap-2 border border-gray-200 rounded px-3 py-2.5 cursor-pointer has-[:checked]:border-ink has-[:checked]:bg-ivory"><input type="radio" name="visitMethod" value="내방 접수" required>내방</label>
+        <label class="flex items-center justify-center gap-2 border border-gray-200 rounded px-3 py-2.5 cursor-pointer has-[:checked]:border-ink has-[:checked]:bg-ivory"><input type="radio" name="visitMethod" value="택배 입고">택배</label>
+        <label class="flex items-center justify-center gap-2 border border-gray-200 rounded px-3 py-2.5 cursor-pointer has-[:checked]:border-ink has-[:checked]:bg-ivory"><input type="radio" name="visitMethod" value="방법 상담">상담 후 결정</label>
+      </div>
+      <p class="text-xs text-gray-500 mt-2">서울 남부·경기 남부는 내방 당일 수리, 그 외 지역은 택배 입고가 가능합니다.</p>
+    </fieldset>
+
     <div>
       <label for="r-desc" class="block text-sm font-bold mb-1.5">고장 증상 설명 <span class="text-red-500">*</span></label>
-      <textarea id="r-desc" name="description" required maxlength="3000" rows="5" placeholder="예: 물은 나오는데 압력이 약해요, 전원이 안 들어와요 등 최대한 자세히 적어주세요"
+      <textarea id="r-desc" name="description" required maxlength="2950" rows="5" placeholder="예: 물은 나오는데 압력이 약해요, 전원이 안 들어와요 등 최대한 자세히 적어주세요"
         class="w-full border border-gray-200 rounded px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ink resize-none"></textarea>
     </div>
 
@@ -119,7 +146,7 @@
 <!-- 업체 정보 -->
 <section class="bg-ink text-white">
   <div class="max-w-6xl mx-auto px-6 py-12 grid md:grid-cols-3 gap-8 text-sm">
-    <div><span class="block text-copper text-xs mb-2">주소</span>경기도 평택시 진위면 가곡4길 9-99 1층 101호</div>
+    <div><span class="block text-copper text-xs mb-2">주소</span>경기도 평택시 진위면 가곡4길 9-99 1층 101호<span class="flex gap-3 mt-3 text-xs"><a href="https://map.naver.com/p/search/%EA%B2%BD%EA%B8%B0%EB%8F%84%20%ED%8F%89%ED%83%9D%EC%8B%9C%20%EC%A7%84%EC%9C%84%EB%A9%B4%20%EA%B0%80%EA%B3%A14%EA%B8%B8%209-99" target="_blank" rel="noopener" class="border-b border-copper pb-0.5 hover:text-copper-light">네이버 지도</a><a href="https://map.kakao.com/link/search/%EA%B2%BD%EA%B8%B0%EB%8F%84%20%ED%8F%89%ED%83%9D%EC%8B%9C%20%EC%A7%84%EC%9C%84%EB%A9%B4%20%EA%B0%80%EA%B3%A14%EA%B8%B8%209-99" target="_blank" rel="noopener" class="border-b border-copper pb-0.5 hover:text-copper-light">카카오맵</a></span></div>
     <div><span class="block text-copper text-xs mb-2">영업시간</span>매일 09:00 - 18:00 (예약 후 방문 가능)</div>
     <div><span class="block text-copper text-xs mb-2">전화 문의</span><a href="tel:010-9996-6388">010-9996-6388</a></div>
   </div>
@@ -171,6 +198,16 @@
     });
   }
 
+  // 브랜드에서 '기타'를 고르면 직접 입력칸을 보여 줌
+  const brandSelect = document.getElementById('r-brand');
+  const brandOther = document.getElementById('r-brand-other');
+  brandSelect.addEventListener('change', () => {
+    const other = brandSelect.value === '기타';
+    brandOther.classList.toggle('hidden', !other);
+    brandOther.required = other;
+    if (other) brandOther.focus();
+  });
+
   photoInput.addEventListener('change', () => {
     photoPreview.innerHTML = '';
     const files = Array.from(photoInput.files).slice(0, 3);
@@ -191,6 +228,9 @@
 
     try {
       const data = Object.fromEntries(new FormData(form).entries());
+      // 보안 규칙의 저장 항목을 바꾸지 않도록, 기타 브랜드는 브랜드 칸에, 맡기실 방법은 증상 설명 앞에 붙여 저장
+      if (data.deviceType === '기타') data.deviceType = (data.brandOther || '').trim() || '기타';
+      data.description = `[${data.visitMethod}] ${data.description}`;
 
       const files = Array.from(photoInput.files).slice(0, 3);
       const photoURLs = [];
