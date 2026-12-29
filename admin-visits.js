@@ -6,7 +6,8 @@ import { collection, query, where, orderBy, getDocs, Timestamp } from "https://w
 
 const PAGE_NAMES = {
   '/': '홈', '/index.html': '홈', '/request.html': '수리 접수', '/contact.html': '문의하기',
-  '/gallery.html': '수리 사례', '/case-detail.html': '수리 사례 상세', '/track.html': '접수 조회', '/confirm.html': '접수 완료',
+  '/gallery.html': '수리 사례', '/case-detail.html': '수리 사례 상세',
+  '/breville-870-repair.html': '브레빌 870 수리', '/jura-cleaning.html': '유라 분해세척', '/track.html': '접수 조회', '/confirm.html': '접수 완료',
 };
 const REF_NAMES = [
   [/naver/, '네이버'], [/google/, '구글'], [/daum|kakao/, '다음·카카오'], [/instagram/, '인스타그램'],

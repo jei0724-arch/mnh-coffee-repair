@@ -1,4 +1,8 @@
 {
+  "rewrites": [
+    { "source": "/case-detail.html", "destination": "/api/case" },
+    { "source": "/sitemap.xml", "destination": "/api/sitemap" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

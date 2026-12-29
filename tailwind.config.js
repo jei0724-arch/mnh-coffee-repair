@@ -4,7 +4,7 @@ const mix = (name, percent = 100) => `color-mix(in srgb, var(--color-${name}) ca
 const shades = { 50: 3, 100: 8, 200: 13, 300: 22, 400: 58, 500: 68, 600: 75, 700: 84, 800: 92 };
 
 module.exports = {
-  content: ['./*.html', './*.js', '!./tailwind.config.js'],
+  content: ['./*.html', './*.js', './api/*.js', '!./tailwind.config.js'],
   theme: {
     extend: {
       colors: {
